@@ -18,12 +18,10 @@ description: Create or update a personal mode skill that captures the user's rec
 3. **Resolve choices.** Group the concrete behaviors that would change how an
    agent works. Ask about conflicts or choices that matter for the resulting
    mode. Keep inferred habits tentative until the user confirms them.
-4. **Draft the mode.** Use available skill-authoring guidance and
-   [the coding-agents skill's writing guide](../coding-agents/references/instructions/editing.md).
-   Give the mode a narrow trigger. Express each preference as an action or
-   decision rule. Link
-   procedures the user already maintains. Use [unslop](../unslop/SKILL.md)
-   for the editing pass.
+4. **Draft the mode.** Give it a narrow trigger. Express each preference as
+   an action or decision rule. Link procedures the user already maintains.
+   Cut repetition and filler without losing meaning. If installed, use
+   `coding-agents` for writing guidance and `unslop` for the editing pass.
 5. **Verify and deliver.** Read the draft against one representative task.
    Check that it would change the intended decisions and that its references
    exist. Show what was added, changed, or still needs the user's judgment.

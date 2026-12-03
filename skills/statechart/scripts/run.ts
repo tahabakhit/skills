@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -170,7 +170,9 @@ function findJava(): string {
   return "java";
 }
 
-function findTlc() {
+const TLC_SHA256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88";
+
+async function findTlc() {
   const override = process.env.TLA2TOOLS;
   const adjacentJar = fileURLToPath(new URL("./tla2tools.jar", import.meta.url));
   const cachedJar = path.resolve(
@@ -183,6 +185,10 @@ function findTlc() {
     : fs.existsSync(adjacentJar) ? adjacentJar : cachedJar;
   if (!fs.statSync(jar, { throwIfNoEntry: false })?.isFile())
     throw new Error(`Cannot find the TLC jar at ${jar}. See the Statechart skill's setup instructions or set TLA2TOOLS to a TLC 1.7.4 jar.`);
+  const hash = createHash("sha256");
+  for await (const chunk of fs.createReadStream(jar)) hash.update(chunk);
+  if (hash.digest("hex") !== TLC_SHA256)
+    throw new Error(`TLC jar checksum mismatch at ${jar}. Use the verified TLC 1.7.4 jar.`);
   return { jar, java: findJava() };
 }
 
@@ -258,7 +264,7 @@ export async function check(specFile: string, configFile: string): Promise<Check
   const folder = path.dirname(path.resolve(specFile));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-"));
   try {
-    const tlc = findTlc();
+    const tlc = await findTlc();
     const config = (name: string, sections: ConfigSection[], extra: string[]) => {
       fs.writeFileSync(path.join(dir, `${name}.cfg`), configText(sections, extra));
       return [`-metadir`, path.join(dir, `meta-${name}`), "-config", path.join(dir, `${name}.cfg`)];

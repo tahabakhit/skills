@@ -44,7 +44,8 @@ The runner uses `TLA2TOOLS` if set, then `tla2tools.jar` beside the scripts
 if present, then `${XDG_CACHE_HOME:-$HOME/.cache}/tla-plus/tla2tools-1.7.4.jar`.
 On Windows, set `TLA2TOOLS` to the verified JAR's path if it is not in
 one of those locations. Set `JAVA` only to choose another Java executable.
-The runner does not download anything and can run offline.
+The runner checks the selected JAR against the pinned SHA-256 before running
+Java. It does not download anything and can run offline.
 
 ## Write the spec
 

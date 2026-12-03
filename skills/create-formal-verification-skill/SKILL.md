@@ -21,10 +21,10 @@ to check a formal property or rerun a formal verifier.
    isolated benign fixture or scratch change, intentionally violate the
    property and confirm that the check reports it. Report existing failures
    in the project's terms and retain the original property. For TLA+ results,
-   use [statechart](../statechart/SKILL.md) when available to render traces.
-4. **Write the project skill.** Follow the project's skill layout and use
-   [instruction authoring guidance](../coding-agents/references/instructions/editing.md).
-   Give the generated skill a precise trigger and one reproducible command.
+   use `statechart` to render traces if it is installed; otherwise report the
+   verifier's trace directly.
+4. **Write the project skill.** Follow the project's skill layout. Give the
+   generated skill a precise trigger and one reproducible command.
    Record covered files, properties, bounds and exclusions, prerequisites,
    how to interpret exit status, and the revision last checked against the
    implementation. Keep the check runnable with the project's tools.
