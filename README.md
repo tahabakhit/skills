@@ -7,8 +7,10 @@ Personal skills for Claude Code, Pi and other agents that read `SKILL.md`.
 | [chezmoi](skills/chezmoi/SKILL.md) | Dotfiles managed with chezmoi |
 | [coding-agents](skills/coding-agents/SKILL.md) | Agent tools, harnesses, instructions and sessions |
 | [grill](skills/grill/SKILL.md) | Settle a plan or new project in rounds of questions; keep a glossary and ADRs |
+| [hindsight](skills/hindsight/SKILL.md) | Recall and retain in the shared Hindsight memory |
 | [linux](skills/linux/SKILL.md) | Linux hosts and desktops, Arch/CachyOS and Fedora |
 | [macos](skills/macos/SKILL.md) | macOS hosts and desktops |
+| [new-repo](skills/new-repo/SKILL.md) | Start a repository with the standard baseline: checks, CI, PR workflow |
 | [rawmakase](skills/rawmakase/SKILL.md) | RAWmakase photo library and editing |
 
 Agents on the tailnet get these skills from Aperture's skill library, which
