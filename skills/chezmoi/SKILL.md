@@ -5,11 +5,9 @@ description: Set up, edit, or diagnose chezmoi-managed dotfiles. Use for source 
 
 # Chezmoi
 
-Confirm the active source with `chezmoi source-path`, the intended destination,
-and the installed version before interpreting a mismatch. Check the source Git
-status. Map the affected path and confirm it is managed. Identify whether the
-source, destination, or machine-specific rendering needs a change before
-importing edits from the destination.
+Map the destination with `chezmoi source-path` and inspect source Git status.
+Distinguish a local edit from a change in template inputs before importing
+destination state. A rendered file is not necessarily the source of truth.
 
 | Task | Reference |
 | --- | --- |

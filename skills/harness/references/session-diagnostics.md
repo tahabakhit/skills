@@ -89,8 +89,7 @@ If the user allows experiments, fork or replay at the first wrong decision and c
 one suspected cause, holding model, task, tools and prior state fixed. Do not rerun the
 whole job when a smaller boundary distinguishes the hypotheses. One success
 strengthens the attribution; it does not prove a reusable rule.
-For a comparison across tasks or instruction variants, use
-[instruction testing](instructions/testing.md).
+To test whether the problem generalizes, use [instruction testing](instruction-testing.md).
 
 ## Recommend a fix at the owning layer
 

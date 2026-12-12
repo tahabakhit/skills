@@ -5,14 +5,9 @@ description: "Diagnose Linux hosts and desktops, handle distro updates and recov
 
 # Linux
 
-Identify the affected host, VM, container, or login session before running
-commands. For host work, check `/etc/os-release`, the running kernel as
-relevant, and the owner of the failing subsystem. The host kernel and a
-container's distribution can differ. For a package build, identify the target
-distro, release and architecture from the recipe and user request. The build
-machine can differ from the target.
-
-Open the reference that matches the task.
+Separate the running kernel from the userspace in `/etc/os-release`.
+A container may report the host kernel; a package recipe may target
+neither system. For desktop failures, probe the affected login session.
 
 | Task | Reference |
 | --- | --- |
@@ -22,7 +17,5 @@ Open the reference that matches the task.
 | Pacman transactions, AUR package origin, upgrades, boot, drivers or tuning on Arch and CachyOS | [Arch-family operations](references/distributions/arch/operations.md) |
 | DNF/RPM transactions, Fedora upgrades, rpm-ostree, bootc, or SELinux | [Fedora operations](references/distributions/fedora/operations.md) |
 
-Collect evidence before modifying the failing layer. For a change that can
-interrupt boot or remote access, confirm the affected target and usable fallback
-before activation. After an authorized change, retry the original operation in
-the affected context and state which boot, login, or hardware checks remain.
+Before a change that could break boot or remote access, confirm a usable
+fallback. Retest from the affected session, not just a privileged shell.
