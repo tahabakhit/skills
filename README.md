@@ -1,30 +1,57 @@
 # Agent skills
 
-Personal skills for Claude Code, Pi and other agents that read `SKILL.md`.
+Independent [Agent Skills](https://agentskills.io/) for software development
+and system administration. Each directory contains a `SKILL.md`, its license
+and any scripts or references it needs. You can install one without the rest.
 
-| Skill | Use |
+## Catalog
+
+| Skill | Use it to |
 | --- | --- |
-| [chezmoi](skills/chezmoi/SKILL.md) | Dotfiles managed with chezmoi |
-| [code-review](skills/code-review/SKILL.md) | Review changes for concrete regressions without editing |
-| [coding-agents](skills/coding-agents/SKILL.md) | Agent tools, harnesses, instructions and sessions |
-| [grill](skills/grill/SKILL.md) | Settle a plan or new project in rounds of questions; keep a glossary and ADRs |
-| [hindsight](skills/hindsight/SKILL.md) | Recall and retain in the shared Hindsight memory |
-| [linux](skills/linux/SKILL.md) | Linux hosts and desktops, Arch/CachyOS and Fedora |
-| [macos](skills/macos/SKILL.md) | macOS hosts and desktops |
-| [new-repo](skills/new-repo/SKILL.md) | Start a repository with the standard baseline: checks, CI, PR workflow |
-| [rawmakase](skills/rawmakase/SKILL.md) | RAWmakase photo library and editing |
-| [simplify](skills/simplify/SKILL.md) | Simplify changed lines without changing behavior |
+| [chezmoi](skills/chezmoi/SKILL.md) | Manage dotfiles and diagnose configuration drift |
+| [code-review](skills/code-review/SKILL.md) | Review a patch for regressions without editing it |
+| [grill](skills/grill/SKILL.md) | Work through design decisions and record agreed terms and trade-offs |
+| [harness](skills/harness/SKILL.md) | Diagnose agent sessions, design tools and test instruction changes |
+| [linux](skills/linux/SKILL.md) | Troubleshoot Linux systems and build packages |
+| [macos](skills/macos/SKILL.md) | Diagnose and administer macOS systems |
+| [scaffold](skills/scaffold/SKILL.md) | Initialize a repository with a repeatable check and setup instructions |
+| [simplify](skills/simplify/SKILL.md) | Simplify changed lines while preserving behavior |
 
-In Pi, use `/skill:code-review --staged` or `/skill:simplify --ref=HEAD~1`.
-Both accept repository-relative paths after the options.
+## What belongs here
 
-Agents on the tailnet get these skills from Aperture's skill library, which
-follows this repository. To install them locally instead, with Node.js 22.20
-or later:
+A skill should change a decision on a real task. Prefer a script for repeatable
+work, a short procedure for a common failure, or a reference for details that
+are easy to get wrong. If removing a paragraph would not change the outcome,
+leave it out.
+
+## Install
+
+With the [skills CLI](https://github.com/vercel-labs/skills), list the catalog
+or install a single skill for Pi across projects:
 
 ```sh
-npx skills add tahabakhit/skills --global --agent claude-code pi --skill '*' --yes
+npx skills add tahabakhit/skills --list
+npx skills add tahabakhit/skills --global --agent pi --skill scaffold
 ```
 
-Replace `'*'` with a skill name to install one skill. Owner material is
-[MIT licensed](LICENSE); each skill keeps its own license notice.
+For another client, change the agent name or copy the entire skill directory
+into a location the client discovers. Restart or reload the client and check
+its skill list. When updating a manual installation, remove superseded copies
+from the same installation scope to avoid duplicate triggers.
+
+## Use
+
+Ask for a task in plain language, or invoke a skill directly if your client
+supports it. Pi uses `/skill:name`, not `/name`:
+
+```text
+/skill:scaffold Create a local Python CLI project with pytest.
+/skill:code-review --staged
+/skill:simplify --ref=HEAD~1 -- src/parser.ts
+```
+
+The two diff helpers require Git and a POSIX shell. By default they compare
+tracked files with HEAD. Use `--staged` for the index or `--ref=REV` for a
+different base. Review reports findings; simplify can edit the working tree.
+
+See the [repository license](LICENSE) and the notices in each skill directory.

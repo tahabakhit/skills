@@ -10,8 +10,8 @@ Run `sh "<skill-dir>/scripts/changed-lines.sh" [--staged] [--ref=REV] [--] [path
 from the target repository root. Resolve `<skill-dir>` from this SKILL.md.
 Pass paths as separate literal arguments. The default compares tracked files
 with HEAD; `--staged` compares the index instead. Use `--ref=REV` to change
-the base. For a branch review use the merge base, not the tip of the target
-branch. No output means no changes in scope; don't fall back to another commit.
+the base. For branch changes use the merge base. Stop on a failed diff or
+an empty result; don't fall back to a different commit.
 Untracked files are excluded. Read explicitly requested new files separately
 unless the request is staged-only.
 
@@ -22,10 +22,9 @@ unless the request is staged-only.
 2. For staged work, compare the index with the working copy of each candidate.
    Skip files with unstaged changes and explain why. Edit the working copy
    only; never stage or discard changes.
-3. Prefer deleting redundant work, flattening control flow or reusing an
-   existing helper over introducing an abstraction. Preserve public contracts,
-   evaluation order, side effects, errors and comments that explain intent.
-   Leave clear code alone. Mention improvements needing a wider edit instead.
+3. Preserve evaluation order, side effects, error behavior and public
+   contracts. If a simplification needs edits outside the original ranges,
+   describe it instead of expanding scope.
 4. Compare the result with the starting patch, accounting for shifted lines.
    Run focused tests and report what changed, what passed and any gaps.
    If nothing is simpler, say so without making cosmetic edits.

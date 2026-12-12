@@ -1,19 +1,13 @@
 ---
 name: macos
-description: "Diagnose and administer macOS hosts and desktops. Use for launchd, login items, permissions and Gatekeeper, Homebrew, Xcode tools, Apple silicon and Rosetta, DNS and VPN, APFS, Time Machine, and Recovery. Use chezmoi for source changes to managed dotfiles."
+description: "Diagnose and administer macOS hosts and desktops. Use for launchd, login items, permissions and Gatekeeper, Homebrew, Xcode tools, Apple silicon and Rosetta, DNS and VPN, APFS, Time Machine, and Recovery."
 ---
 
 # macOS administration
 
-Identify the affected Mac, release and build with `sw_vers`, and find the
-affected user and session. Establish whether the failure occurs in one app,
-one session, or across the system. Terminal, SSH, GUI apps, and launchd jobs can
-have different environments, architectures, and privacy permissions.
-
-Find the owner of the failing layer. Work through the app, macOS setting,
-package manager, device management, or dotfiles source that controls it. Use
-installed manuals for command syntax and Apple documentation for the target
-release. Open the reference that matches the symptom.
+Check the build with `sw_vers`. Reproduce in the affected launch context:
+Terminal, SSH, GUI apps and launchd jobs can differ in architecture,
+environment and privacy grants even for the same user.
 
 | Task | Reference |
 | --- | --- |
@@ -24,8 +18,5 @@ release. Open the reference that matches the symptom.
 | Connectivity, scoped DNS, proxies, VPN, or listening ports | [Networking](references/networking.md) |
 | Disk space, APFS, backups, boot failure, or Recovery | [Storage and recovery](references/storage-recovery.md) |
 
-Start with scoped read-only evidence. Keep raw diagnostics and identifiers local.
-Before an authorized change, identify the exact target, interruption and way
-back. For boot, access or networking changes, confirm that the recovery path
-works before proceeding. Repeat the original operation in the affected context
-and identify any checks that still need a login session, restart, or hardware.
+Keep raw diagnostics local. Verify a recovery path before changes to boot,
+access or networking. A successful shell test doesn't verify a GUI fix.
