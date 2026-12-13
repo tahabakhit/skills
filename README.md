@@ -10,6 +10,7 @@ and any scripts or references it needs. You can install one without the rest.
 | --- | --- |
 | [chezmoi](skills/chezmoi/SKILL.md) | Manage dotfiles and diagnose configuration drift |
 | [code-review](skills/code-review/SKILL.md) | Review a patch for regressions without editing it |
+| [cowboy](skills/cowboy/SKILL.md) | Coordinate Pi Cowboy workers, review results and integrate task branches |
 | [grill](skills/grill/SKILL.md) | Work through design decisions and record agreed terms and trade-offs |
 | [harness](skills/harness/SKILL.md) | Diagnose agent sessions, design tools and test instruction changes |
 | [linux](skills/linux/SKILL.md) | Troubleshoot Linux systems and build packages |
