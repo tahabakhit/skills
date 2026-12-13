@@ -12,7 +12,7 @@ and any scripts or references it needs. You can install one without the rest.
 | [code-review](skills/code-review/SKILL.md) | Review a patch for regressions without editing it |
 | [cowboy](skills/cowboy/SKILL.md) | Coordinate Pi Cowboy workers, review results and integrate task branches |
 | [grill](skills/grill/SKILL.md) | Work through design decisions and record agreed terms and trade-offs |
-| [harness](skills/harness/SKILL.md) | Diagnose agent sessions, design tools and test instruction changes |
+| [harness](skills/harness/SKILL.md) | Analyze Pi history, diagnose sessions, design tools and test instructions |
 | [linux](skills/linux/SKILL.md) | Troubleshoot Linux systems and build packages |
 | [macos](skills/macos/SKILL.md) | Diagnose and administer macOS systems |
 | [scaffold](skills/scaffold/SKILL.md) | Initialize a repository with a repeatable check and setup instructions |
@@ -46,10 +46,16 @@ Ask for a task in plain language, or invoke a skill directly if your client
 supports it. Pi uses `/skill:name`, not `/name`:
 
 ```text
+/skill:harness Which tools failed most in this project over the last 7 days?
 /skill:scaffold Create a local Python CLI project with pytest.
 /skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
 ```
+
+[Pi session analysis](skills/harness/references/session-analysis.md) runs
+locally with Python 3.10+ and no dependencies. To try it from a checkout,
+run `python3 skills/harness/scripts/sessions.py --help`. Run its isolated
+tests with `python3 tests/test_sessions.py`.
 
 The two diff helpers require Git and a POSIX shell. By default they compare
 tracked files with HEAD. Use `--staged` for the index or `--ref=REV` for a
