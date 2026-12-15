@@ -19,6 +19,7 @@ and any scripts or references it needs. You can install one without the rest.
 | [macos](skills/macos/SKILL.md) | Diagnose and administer macOS systems |
 | [scaffold](skills/scaffold/SKILL.md) | Initialize a repository with a repeatable check and setup instructions |
 | [simplify](skills/simplify/SKILL.md) | Simplify changed lines while preserving behavior |
+| [wizard](skills/wizard/SKILL.md) | Generate interactive Bash scripts for manual setup and migrations |
 
 ## What belongs here
 
