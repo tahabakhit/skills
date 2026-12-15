@@ -1,5 +1,5 @@
 ---
-name: design
+name: code-design
 description: Use when designing or reworking a specific module, public interface or dependency seam for callers and tests. Skip product or visual design, routine fixes, diff reviews and repository-wide audits.
 ---
 
@@ -12,14 +12,18 @@ that must survive, including one failure path.
 A module is deep when a caller gets substantial behavior for little
 knowledge. Count what the caller must know: ordering, configuration,
 invariants, retries, errors and cost, not just exported names. Imagine
-deleting the module. If the complexity disappears, remove the wrapper.
+deleting the module. If the complexity disappears, consider removing it.
 If it spreads across callers, keep that knowledge together.
+
+For a cluster of wrappers, use [Deepening](references/deepening.md)
+to decide what belongs together and how to migrate safely.
 
 ## Compare interfaces
 
 For a consequential choice, sketch two genuinely different calls for
 the same task. Vary who owns a decision, not just spelling. Include the
-current approach when it works.
+current approach when it works. For a close call, use the
+[alternative interface exercise](references/alternatives.md).
 
 - A CLI could call open, append and commit, making each caller handle
   interruption and cleanup.

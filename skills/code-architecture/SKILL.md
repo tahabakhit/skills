@@ -1,5 +1,5 @@
 ---
-name: architecture
+name: code-architecture
 description: Explicitly survey a codebase or subsystem for structural friction and rank refactoring opportunities. Read-only, not a diff review or an implementation request.
 disable-model-invocation: true
 ---
@@ -35,5 +35,5 @@ Lead with the best next step and why. For each candidate include:
 If requested, put the comparison in a standalone local HTML report with
 inline styles and diagrams, no remote assets. Otherwise write no files.
 Ask which candidate to explore before designing interfaces or editing.
-For a selected module, use design if available; for unresolved product
+For a selected module, use `code-design` if available; for unresolved product
 choices offer an interview rather than starting one automatically.
