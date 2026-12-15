@@ -6,17 +6,30 @@ and any scripts or references it needs. You can install one without the rest.
 
 ## Catalog
 
-| Skill | Use it to |
-| --- | --- |
-| [chezmoi](skills/chezmoi/SKILL.md) | Manage dotfiles and diagnose configuration drift |
-| [code-review](skills/code-review/SKILL.md) | Review a patch for regressions without editing it |
-| [grill](skills/grill/SKILL.md) | Work through design decisions and record agreed terms and trade-offs |
-| [harness](skills/harness/SKILL.md) | Analyze Pi history, diagnose sessions, design tools and test instructions |
-| [linux](skills/linux/SKILL.md) | Troubleshoot Linux systems and build packages |
-| [macos](skills/macos/SKILL.md) | Diagnose and administer macOS systems |
-| [scaffold](skills/scaffold/SKILL.md) | Initialize a repository with a repeatable check and setup instructions |
-| [simplify](skills/simplify/SKILL.md) | Simplify changed lines while preserving behavior |
-| [wizard](skills/wizard/SKILL.md) | Generate interactive Bash scripts for manual setup and migrations |
+| Area | Skill | Invocation | Use it to |
+| --- | --- | --- | --- |
+| Planning | [brainstorm](skills/brainstorm/SKILL.md) | User intent | Explore alternatives or stress-test a plan together |
+| Planning | [domain](skills/domain/SKILL.md) | Automatic | Clarify terms, ownership and rules or record decisions |
+| Engineering | [scaffold](skills/scaffold/SKILL.md) | Automatic | Bootstrap a project with a repeatable check |
+| Engineering | [code-design](skills/code-design/SKILL.md) | Automatic | Compare interfaces and test a specific module through its callers |
+| Engineering | [code-architecture](skills/code-architecture/SKILL.md) | Command-only | Rank structural improvements across a codebase or subsystem |
+| Engineering | [code-review](skills/code-review/SKILL.md) | User intent | Review a patch for regressions without editing it |
+| Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
+| Automation | [wizard](skills/wizard/SKILL.md) | User intent | Generate an interactive Bash walkthrough for manual steps |
+| Environment | [linux](skills/linux/SKILL.md) | Automatic | Troubleshoot Linux systems and build packages |
+| Environment | [macos](skills/macos/SKILL.md) | Automatic | Diagnose and administer macOS systems |
+| Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
+| Agents | [harness](skills/harness/SKILL.md) | Automatic | Analyze Pi history, diagnose sessions and test instructions |
+
+**Automatic** skills can apply when the task needs them. **User intent**
+skills wait for a request in plain language. Both are visible to the model;
+their descriptions guide selection. **Command-only** skills are hidden from
+Pi's automatic selection and require `/skill:name`.
+
+These are independent tools, not a pipeline. For example, use
+`code-architecture` to find where retry policy is duplicated, `domain` to
+decide what counts as a retry, or `code-design` to choose the writer's
+interface. None of these starts a review or edits code by default.
 
 ## What belongs here
 
@@ -47,6 +60,7 @@ supports it. Pi uses `/skill:name`, not `/name`:
 
 ```text
 /skill:harness Which tools failed most in this project over the last 7 days?
+/skill:code-architecture Trace retry handling across the CLI and scheduler.
 /skill:scaffold Create a local Python CLI project with pytest.
 /skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
@@ -57,8 +71,20 @@ locally with Python 3.10+ and no dependencies. To try it from a checkout,
 run `python3 skills/harness/scripts/sessions.py --help`. Run its isolated
 tests with `python3 tests/test_sessions.py`.
 
+When upgrading, replace `grill` with `brainstorm` (which still recognizes
+“grill me”) and install `domain` separately for terminology and decisions.
+If you tried the preview names `design` or `architecture`, replace those
+copies with `code-design` and `code-architecture`.
+
 The two diff helpers require Git and a POSIX shell. By default they compare
 tracked files with HEAD. Use `--staged` for the index or `--ref=REV` for a
 different base. Review reports findings; simplify can edit the working tree.
+
+## Check the catalog
+
+Run `python3 tests/test_catalog.py` with Python 3.10+ and PyYAML to check
+metadata, licenses, local links, catalog entries and prompt coverage.
+The [trigger cases](tests/triggers.md) are separate manual checks of
+model behavior. Installing a skill does not require the test dependencies.
 
 See the [repository license](LICENSE) and the notices in each skill directory.
