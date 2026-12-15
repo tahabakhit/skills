@@ -10,6 +10,7 @@ and any scripts or references it needs. You can install one without the rest.
 | --- | --- | --- | --- |
 | Planning | [brainstorm](skills/brainstorm/SKILL.md) | User intent | Explore alternatives or stress-test a plan together |
 | Planning | [domain](skills/domain/SKILL.md) | Automatic | Clarify terms, ownership and rules or record decisions |
+| Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims against primary sources and cite version-specific evidence |
 | Engineering | [scaffold](skills/scaffold/SKILL.md) | Automatic | Bootstrap a project with a repeatable check |
 | Engineering | [code-design](skills/code-design/SKILL.md) | Automatic | Compare interfaces and test a specific module through its callers |
 | Engineering | [code-architecture](skills/code-architecture/SKILL.md) | Command-only | Rank structural improvements across a codebase or subsystem |

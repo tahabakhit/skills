@@ -16,6 +16,7 @@ coverage, not what a model will actually choose.
 | --- | --- | --- | --- |
 | brainstorm | Help me brainstorm two ways to ship this CLI and challenge my assumptions. | Give me a single recommendation without an interview. | What is the current branch? |
 | domain | Does a retry create a new run or another attempt? Define the rule. | Rename the local variable r to run. | Count the Markdown files. |
+| research | Verify whether Python 3.11 and 3.12 both support the autocommit parameter in sqlite3.connect. Cite the release evidence. | Find the retry default in our local configuration. | Count the tracked files. |
 | scaffold | Start a new CLI in an empty directory with a working smoke test. | Add a subcommand to the existing CLI. | Explain this error message. |
 | code-design | Compare two writer interfaces for atomic exports and failure handling. | Compare two visual layouts for the export dialog. | List my Git remotes. |
 | code-architecture | /skill:code-architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |
