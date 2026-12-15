@@ -8,9 +8,12 @@ and any scripts or references it needs. You can install one without the rest.
 
 | Skill | Use it to |
 | --- | --- |
+| [architecture](skills/architecture/SKILL.md) | Rank structural improvements across a codebase or subsystem |
+| [brainstorm](skills/brainstorm/SKILL.md) | Stress-test a plan together in rounds of questions |
 | [chezmoi](skills/chezmoi/SKILL.md) | Manage dotfiles and diagnose configuration drift |
 | [code-review](skills/code-review/SKILL.md) | Review a patch for regressions without editing it |
-| [grill](skills/grill/SKILL.md) | Work through design decisions and record agreed terms and trade-offs |
+| [design](skills/design/SKILL.md) | Compare interfaces and test a specific module through its callers |
+| [domain](skills/domain/SKILL.md) | Resolve project terminology, clarify rules and record decisions |
 | [harness](skills/harness/SKILL.md) | Analyze Pi history, diagnose sessions, design tools and test instructions |
 | [linux](skills/linux/SKILL.md) | Troubleshoot Linux systems and build packages |
 | [macos](skills/macos/SKILL.md) | Diagnose and administer macOS systems |
@@ -46,6 +49,7 @@ supports it. Pi uses `/skill:name`, not `/name`:
 
 ```text
 /skill:harness Which tools failed most in this project over the last 7 days?
+/skill:architecture Trace retry handling across the CLI and scheduler.
 /skill:scaffold Create a local Python CLI project with pytest.
 /skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
@@ -55,6 +59,12 @@ supports it. Pi uses `/skill:name`, not `/name`:
 locally with Python 3.10+ and no dependencies. To try it from a checkout,
 run `python3 skills/harness/scripts/sessions.py --help`. Run its isolated
 tests with `python3 tests/test_sessions.py`.
+
+In Pi, `architecture` is command-only because it can scan the whole project.
+For a single interface, ask for a design comparison. Ask to brainstorm or
+say “grill me” for an interview. The old `grill` command is now `brainstorm`;
+install `domain` separately for project terminology and decision records.
+Remove any old `grill` installation when upgrading.
 
 The two diff helpers require Git and a POSIX shell. By default they compare
 tracked files with HEAD. Use `--staged` for the index or `--ref=REV` for a
