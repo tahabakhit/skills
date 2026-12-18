@@ -10,6 +10,9 @@ nearest docs, CLI help, examples, tests and code. Follow GLOSSARY-MAP.md
 if present. Two parts of a project can use the same word differently;
 identify the scope before declaring a conflict.
 
+For a wording dispute, a scoped definition and a distinguishing example
+may settle it. For lifecycle or ownership questions, trace the action.
+
 1. Identify what keeps its identity over time. If a job retries, is that
    one run or two? Name each relationship, how many are allowed and who
    owns the decision to create or end it.
@@ -28,7 +31,8 @@ identify the scope before declaring a conflict.
 ## Record only what was agreed
 
 For discussion or work outside a repository, keep the result in chat.
-When asked to document, update the existing record as each point settles.
+When asked to document, distinguish proposals from accepted decisions.
+Check for an existing record before assigning an ADR number.
 Follow local conventions. Create missing files only for actual content.
 
 - **Glossary:** In the relevant GLOSSARY.md, define project terms in one

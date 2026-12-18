@@ -20,9 +20,11 @@ to decide what belongs together and how to migrate safely.
 
 ## Compare interfaces
 
-For a consequential choice, sketch two genuinely different calls for
-the same task. Vary who owns a decision, not just spelling. Include the
-current approach when it works. For a close call, use the
+When alternatives are viable, compare calls for the same task and failure.
+If compatibility rules out a change, show the affected caller and the
+smallest compatible option.
+Vary ownership across alternatives. Include the current approach when it works.
+For a close call, use the
 [alternative interface exercise](references/alternatives.md).
 
 - A CLI could call open, append and commit, making each caller handle

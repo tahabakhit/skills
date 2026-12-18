@@ -27,14 +27,13 @@ would change the answer.
    remains unresolved and further checks repeat the same evidence,
    explain the gap and the smallest check that could settle it.
 
-## Delegate only independent work
+## Resolve disagreement
 
-Read directly by default. For substantial independent questions, the
-main agent may delegate a bounded question to a background worker while
-continuing other work. Give each worker a distinct scope and ask for
-citations, not files or further delegation. A worker must do the reading
-itself and never spawn another worker. Verify decisive sources before
-relying on the summary.
+Check whether the sources describe different versions, defaults, clients or
+deployment dates. Separate a vendor benchmark from measurements in the
+target environment. Compare independent sources in parallel when useful.
+If a moving alias changed, record the resolved release and observation date.
+If the mapping is unknown, qualify the claim rather than guessing.
 
 ## Answer in chat
 

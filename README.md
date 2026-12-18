@@ -89,3 +89,14 @@ The [trigger cases](tests/triggers.md) are separate manual checks of
 model behavior. Installing a skill does not require the test dependencies.
 
 See the [repository license](LICENSE) and the notices in each skill directory.
+
+## Improve a skill
+
+Use the [skill audit](skills/harness/references/skill-audit.md) to diagnose
+selection and execution separately. Pair the [trigger cases](tests/triggers.md)
+with [outcome checks](tests/outcomes.md). Run the offline suite with
+`python3 -B -m unittest discover -s tests`.
+
+See the [December catalog review](docs/catalog-review.md) for the changes,
+evidence and open questions, and the [cross-harness audit design](docs/audit.md)
+for the standalone CLI, optional adapters and remaining migration work.

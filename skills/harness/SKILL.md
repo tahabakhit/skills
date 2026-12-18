@@ -1,6 +1,6 @@
 ---
 name: harness
-description: Analyze local Pi session history, costs, tools, skill usage and recurring corrections; search past prompts or compare before and after a change. Also audit agent runtimes, design tools and extensions, diagnose sessions and prompt caching, or test instruction changes.
+description: Audit agent setups and skill behavior, analyze local Pi history and costs, diagnose session or prompt-cache failures, design agent tools, or test instruction changes.
 ---
 
 # Agent harnesses
@@ -11,6 +11,7 @@ files or proposing changes.
 
 | Task | Reference |
 | --- | --- |
+| Evaluate a skill across models or diagnose an ineffective skill | [Skill audit](references/skill-audit.md) |
 | Audit an installed setup, conflicting tools, or startup context | [Setup audit](references/setup-audit.md) |
 | Design or revise tools, CLIs, or extensions | [Tool design](references/tools/design.md) |
 | Measure or search past Pi sessions, inspect costs or compare periods | [Session analysis](references/session-analysis.md) |

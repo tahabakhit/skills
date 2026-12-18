@@ -5,9 +5,11 @@ description: Set up, edit, or diagnose chezmoi-managed dotfiles. Use for source 
 
 # Chezmoi
 
-Map the destination with `chezmoi source-path` and inspect source Git status.
-Distinguish a local edit from a change in template inputs before importing
-destination state. A rendered file is not necessarily the source of truth.
+For an existing target, map the destination with `chezmoi source-path` and
+inspect source Git status. Distinguish a local edit from a change in template
+inputs before importing destination state. If both changed, compare the
+local edit with the intended rendering before choosing an import or apply.
+For a new machine without a source, start with [Init](references/init.md).
 
 | Task | Reference |
 | --- | --- |

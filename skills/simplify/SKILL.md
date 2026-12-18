@@ -10,10 +10,12 @@ Run `sh "<skill-dir>/scripts/changed-lines.sh" [--staged] [--ref=REV] [--] [path
 from the target repository root. Resolve `<skill-dir>` from this SKILL.md.
 Pass paths as separate literal arguments. The default compares tracked files
 with HEAD; `--staged` compares the index instead. Use `--ref=REV` to change
-the base. For branch changes use the merge base. Stop on a failed diff or
-an empty result; don't fall back to a different commit.
-Untracked files are excluded. Read explicitly requested new files separately
-unless the request is staged-only.
+the base. For branch changes use the merge base on a clean checkout.
+If local edits overlap a branch request, isolate the requested patch or
+report the overlap before editing. Stop on diff failure.
+An empty tracked diff ends only the tracked scope. Include explicitly
+requested untracked files separately unless the request is staged-only.
+Never substitute a different commit.
 
 1. Read the surrounding code and relevant tests. Only the added lines in
    each zero-context hunk are editable. In `+start,count`, omitted count

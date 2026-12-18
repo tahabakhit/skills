@@ -8,6 +8,8 @@ description: "Diagnose Linux hosts and desktops, handle distro updates and recov
 Separate the running kernel from the userspace in `/etc/os-release`.
 A container may report the host kernel; a package recipe may target
 neither system. For desktop failures, probe the affected login session.
+For a service, identify the owning system or user manager and inspect its
+effective unit including overrides before changing a package default.
 
 | Task | Reference |
 | --- | --- |

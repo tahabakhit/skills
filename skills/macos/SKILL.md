@@ -7,7 +7,9 @@ description: "Diagnose and administer macOS hosts and desktops. Use for launchd,
 
 Check the build with `sw_vers`. Reproduce in the affected launch context:
 Terminal, SSH, GUI apps and launchd jobs can differ in architecture,
-environment and privacy grants even for the same user.
+environment and privacy grants even for the same user. For launchd, match
+the job label to its loaded domain and executable before changing a plist.
+If only SSH is available, mark GUI validation as outstanding.
 
 | Task | Reference |
 | --- | --- |

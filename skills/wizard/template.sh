@@ -141,7 +141,11 @@ write_env() {
   local key="$1" value="$2" tmp sq="'\\''"
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
   tmp=$(mktemp)
-  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
+  # grep returns 1 when replacing the only key. A read error must abort.
+  if ! (grep -vE "^${key}=" "$ENV_FILE" || [[ $? == 1 ]]) > "$tmp"; then
+    rm -f "$tmp"
+    return 1
+  fi
   printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp"
   cat "$tmp" > "$ENV_FILE"
   rm -f "$tmp"

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 README = ROOT / "README.md"
 TRIGGERS = ROOT / "tests/triggers.md"
+OUTCOMES = ROOT / "tests/outcomes.md"
 
 
 def rows(path):
@@ -45,7 +46,8 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual(names, [p.name for p in SKILLS.iterdir() if p.is_dir()])
 
     def test_local_links(self):
-        for doc in [README, TRIGGERS, *SKILLS.rglob("*.md")]:
+        docs = [README, TRIGGERS, OUTCOMES, *(ROOT / "docs").glob("*.md")]
+        for doc in [*docs, *SKILLS.rglob("*.md")]:
             for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
                 url = urlsplit(link)
                 if url.scheme or not url.path:
@@ -58,6 +60,14 @@ class CatalogTests(unittest.TestCase):
                 with self.subTest(doc=doc, link=link):
                     self.assertTrue(target.is_relative_to(base))
                     self.assertTrue(target.exists())
+
+    def test_outcome_cases(self):
+        names = []
+        for name, request, outcome in rows(OUTCOMES):
+            names.append(name)
+            with self.subTest(name=name):
+                self.assertTrue(request and outcome)
+        self.assertCountEqual(names, [p.parent.name for p in SKILLS.glob("*/SKILL.md")])
 
     def test_trigger_cases(self):
         names = []

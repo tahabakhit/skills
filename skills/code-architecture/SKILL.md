@@ -10,6 +10,8 @@ disable-model-invocation: true
    history (git log --oneline --name-only -n 30) for repeated changes
    across the same files. Ignore generated churn. Without useful history,
    start at a public entry point. State the scope and what you didn't scan.
+   Treat co-changes as leads. Check whether a bulk rename, formatting pass
+   or routine release explains the pattern before inferring coupling.
 2. Read relevant project terms and decision records. Trace one common
    operation and a failure through callers, implementation and tests.
    Look for a rule repeated across callers, changes that routinely touch
@@ -34,6 +36,6 @@ Lead with the best next step and why. For each candidate include:
 
 If requested, put the comparison in a standalone local HTML report with
 inline styles and diagrams, no remote assets. Otherwise write no files.
-Ask which candidate to explore before designing interfaces or editing.
+Stop at the ranking unless the request already includes a follow-up.
 For a selected module, use `code-design` if available; for unresolved product
 choices offer an interview rather than starting one automatically.
