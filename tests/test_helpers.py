@@ -46,6 +46,18 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(target.read_text(), "working\n")
         self.assertEqual(self.command("git", "show", ":a[1]").stdout, "staged\n")
 
+    def test_wizard_confirmation(self):
+        library = (SKILLS / "wizard/template.sh").read_text().split("# STAGES:", 1)[0]
+        for reply in ("y", "Yes", "YES", "yesterday", "yes please", "no", ""):
+            with self.subTest(reply=reply):
+                result = self.command("bash", check=False, script=library +
+                                      f'confirm "Continue?" <<< "{reply}"')
+                self.assertEqual(result.returncode, 0 if reply.lower() in ("y", "yes") else 1)
+        for gate in ("pause", "confirm"):
+            result = self.command("bash", check=False, script=library +
+                                  f'{gate} "Continue?" </dev/null')
+            self.assertNotEqual(result.returncode, 0)
+
     def test_wizard_upsert(self):
         library = (SKILLS / "wizard/template.sh").read_text().split("# STAGES:", 1)[0]
         env = self.root / ".env"

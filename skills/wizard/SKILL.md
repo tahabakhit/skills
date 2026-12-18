@@ -1,44 +1,46 @@
 ---
 name: wizard
-description: Generate an interactive Bash walkthrough only when the user asks for a guided script for manual setup, provisioning or migration. Skip ordinary automation, direct setup requests and prose checklists.
+description: Generate an interactive Bash walkthrough for manual setup, provisioning or migration on request. Skip direct setup, unattended automation and prose checklists.
 ---
 
-# Wizard
+# Build a guided Bash script
 
-A **wizard** is a bash script that walks a human, step by step, through a manual procedure that's tedious to do by hand and tedious to re-explain to an AI every time. It opens each URL, says exactly what to click and copy, captures the values, writes them where they belong (`.env`, GitHub secrets), confirms at every stage, and shows how many stages are left. It might configure third-party services, run a one-off migration, or move the project from one state to another.
+Use [template.sh](template.sh) for the interface. Keep everything above
+the STAGES marker intact. A one-off wizard belongs in a scratch location.
+Use a project path and README link when the user wants repeatable setup.
+Commit only on request.
 
-The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
+## Design the handoffs
 
-A wizard is ephemeral by default: built for one run, saved to a scratch or `scripts/` path, deleted when the job's done. Commit it only when the user wants a repeatable setup path that should live in the repo.
+Trace the starting state, desired result and steps that require a human.
+Use examples, config and workflows to identify required names without
+printing secret values. Account for inherited and platform-provided values.
+For each input establish where to obtain it, whether it is secret and
+exactly where it belongs. A CI reference alone does not authorize a write.
 
-## Process
+Verify uncertain dashboard paths against current documentation. Resolve
+ambiguous accounts, repositories, environments or irreversible actions
+before encoding them. Avoid inventing UI labels or commands.
 
-### 1. Scope the procedure
+## Author the stages
 
-Work out every manual step the human must take and every value that gets captured along the way. Read the repo first, don't ask cold:
+Replace the example inside `run_wizard`. Keep the final invocation, call
+`finish` and set `TOTAL_STAGES` to the actual stage count. Order stages by
+dependency. Each `stage` clears the screen, so keep the instructions for
+one task together. Use `open_url` before asking for a dashboard value,
+`say` or `step` for directions and `pause` for manual handoffs.
 
-- For setup: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework config, and `.github/workflows/*`. Identify names from examples and references without printing secret values. Distinguish existing, inherited and platform-provided values from missing inputs.
-- For a migration or transition: the current state, the target state, and the irreversible actions between them.
+- Use `ask` for public inputs and `ask_secret` for secrets. Check required
+  values before writing. Never embed credentials or echo them in summaries.
+- Use `write_env` only for intended local values. Confirm the destination
+  and its permissions, including any symlink target.
+- For a CI-only secret use `ENV_FILE=/dev/null ask_secret KEY "Prompt"`
+  to avoid local defaults. Use `set_secret` or `set_var` only for approved
+  repository-level destinations. Verify the effective GitHub repository.
+- Guard irreversible actions with `confirm` and make refusal skip or stop
+  the action. On a rerun, check whether a completed migration can be repeated.
 
-Use the agreed stages and destinations. Resolve ambiguous targets before writing a stage, especially the GitHub repository and environment. The template targets repository-level values in the current repository. For CI-only inputs use `ENV_FILE=/dev/null ask_secret KEY "Prompt"` to avoid silently reusing a local value. Reject empty required inputs before writing.
-
-**Done when:** every stage is named in order, and for each captured value you know (a) where the human gets it, (b) where it's written (`.env`, a GitHub secret, both, or nowhere; some stages are pure actions), and (c) whether it's secret (hidden entry) or public.
-
-### 2. Map each stage's journey
-
-For each stage, write the precise path a human follows: which URL to open, what to do there, where a value is shown, which variable it fills: e.g. "Dashboard → Developers → API keys → Reveal test key → copy". Where you don't actually know the current UI or the exact command, say so and ask the user or check the docs: never invent steps that may not exist.
-
-**Done when:** every stage traces to concrete instructions a stranger could follow.
-
-### 3. Author the wizard
-
-Copy `template.sh` to the target path. Replace the example stage with one `stage` per step, in dependency order. Use the library helpers: `stage`, `say`/`step`, `open_url`, `ask`/`ask_secret`, `write_env`, `set_secret`/`set_var`, `pause`/`confirm`. Set `TOTAL_STAGES` to the number of stages you wrote.
-
-Hold the bar the template sets: open the URL before asking for its value, use `ask_secret` for anything secret, `write_env` only for approved local destinations, `set_secret` only for requested repository secrets, and `confirm` before any irreversible action. Each `stage` clears the screen so only the current step is visible: keep a stage to one focused task so nothing the human needs scrolls away. Don't touch the library above the marker.
-
-### 4. Verify and hand off
-
-- `bash -n <script>`; run `shellcheck` if available.
-- `chmod +x <script>`.
-- Don't run it end-to-end yourself: it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user how to run it. For a requested permanent setup path, link it from the README. Commit only when requested.
+Run `bash -n`, use ShellCheck when available and make the script executable.
+Trace each input to its destinations and check the refusal and retry paths.
+Leave browser interaction and live writes to the person running the script.
+Give the run command and any prerequisites.

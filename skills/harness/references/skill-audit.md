@@ -14,7 +14,9 @@ copies alone. A file read or a persuasive answer cannot establish success.
 | Loaded in time but ineffective | Trace the wrong decision to ambiguous guidance, a missing fact, a conflicting rule, a broken helper or unavailable tools. |
 | Correct result with excess work | Identify repeated checks, unnecessary questions or irrelevant references. Keep checks that catch distinct failures. |
 
-If the client injects content without recording reads, mark loading unknown.
+Check injection evidence separately. A captured prompt containing the
+skill establishes availability even without a read. If neither the prompt
+nor a successful read is available, leave loading unknown.
 Separate explicit invocation from automatic selection. A skill may be
 useful on demand even if automatic selection hurts routine tasks.
 
@@ -40,13 +42,14 @@ a different format. A pasted expansion marker may be user text.
 
 Use synthetic examples when possible. For Pi, the
 [bundled analyzer](session-analysis.md) works without an installation of
-pi-audit. If a trusted pi-audit CLI is already available, choose one report
-from the affected project after checking its version and help.
+either CLI. For an installed Agent Audit, choose one scoped Pi report
+from the affected project. For the legacy CLI, replace `agent-audit pi`
+with `pi-audit` after checking its help.
 
 ```sh
-pi-audit skills --json
-pi-audit sessions skills --current --since 7d --json
-pi-audit sessions routing review --skill code-review --current --since 7d --json
+agent-audit pi skills --json
+agent-audit pi sessions skills --current --since 7d --json
+agent-audit pi sessions routing review --skill code-review --current --since 7d --json
 ```
 
 The first command checks local candidates. The other two read history.

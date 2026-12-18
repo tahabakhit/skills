@@ -22,6 +22,9 @@ be controlled by their owner. [Apple launchd guide](https://support.apple.com/en
   identify the current console user. A fast-user-switching setup may have
   other GUI sessions. Treat `launchctl print` as diagnostic output whose
   format may change.
+- When the loaded program differs from a plist on disk, check for another
+  domain or a stale registration before editing either. Compare the loaded
+  executable and arguments with the intended job under the affected UID.
 - For a plist-backed job, `plutil -lint "$plist"` checks syntax. Inspect its
   `Label`, `ProgramArguments`, executable, working directory, and log paths.
   `ProgramArguments` is an argument vector. Use explicit paths and an

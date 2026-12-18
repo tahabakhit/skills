@@ -14,6 +14,11 @@ file on failure. Compare two ways to own the lifetime of the output:
   opens a temporary file and replaces the target only on success.
   The callback cannot retain the stream after returning.
 
+If readers require partial output, test when the first bytes become
+visible before choosing either design. Publishing only at completion
+cannot satisfy that requirement. Consider separate streaming and
+file-publication operations if both contracts exist.
+
 Trace an error halfway through emission. In both designs the old file
 must survive and no temporary output may remain. Which guarantee is
 enforced by the interface, and which relies on every caller remembering?

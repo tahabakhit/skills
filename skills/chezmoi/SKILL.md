@@ -1,32 +1,35 @@
 ---
 name: chezmoi
-description: Set up, edit, or diagnose chezmoi-managed dotfiles. Use for source mapping, drift, apply previews, configuration, machine differences, templates, externals, scripts, and secrets.
+description: Set up or migrate chezmoi, reconcile managed dotfile drift, edit chezmoi templates and scripts, or preview and apply managed changes.
 ---
 
-# Chezmoi
+# Reconcile chezmoi state
 
-For an existing target, map the destination with `chezmoi source-path` and
-inspect source Git status. Distinguish a local edit from a change in template
-inputs before importing destination state. If both changed, compare the
-local edit with the intended rendering before choosing an import or apply.
-For a new machine without a source, start with [Init](references/init.md).
+For a new machine or source migration, start with [Initialization](references/init.md).
+For an existing target, confirm it is managed before relying on
+`chezmoi source-path`. Check the source checkout and local Git changes.
 
-| Task | Reference |
+Distinguish the source, the result it would render on this machine and
+the destination on disk. Use the last applied state to identify local edits.
+If both sides changed, preserve the local intent and template logic before
+choosing an import or apply.
+
+| Question | Reference |
 | --- | --- |
-| Map a file, reconcile drift, preview, apply, or verify | [CLI commands](references/cli-commands.md) |
-| Locate or change the config, tools, hooks, or Git settings | [Configuration](references/configuration.md) |
-| Fetch upstream files, archives, or Git repositories | [Externals](references/externals.md) |
-| Decode source names, modes, symlinks, or explicit removals | [File attributes](references/file-attributes.md) |
-| Bootstrap a machine, regenerate config, or migrate a source | [Init](references/init.md) |
-| Handle platform branches, local overrides, and ignore rules | [Machine configuration](references/machine-config.md) |
-| Review when scripts run and debug package hooks or retries | [Scripts](references/scripts.md) |
-| Resolve secrets, decrypt files, or diagnose provider access | [Secrets management](references/secrets-management.md) |
-| Edit Go templates, shared fragments, functions, and prompts | [Templating](references/templating.md) |
+| Which side changed, what will apply touch and how do I verify it? | [CLI and drift](references/cli-commands.md) |
+| Which config, hook, Git setting or diff tool is active? | [Configuration](references/configuration.md) |
+| Where does an archive, file or upstream checkout come from? | [Externals](references/externals.md) |
+| Why is a path removed, linked or assigned a particular mode? | [File attributes](references/file-attributes.md) |
+| Why do hosts differ in data, ignored paths or platform branches? | [Machine configuration](references/machine-config.md) |
+| What schedules a script or controls a retry? | [Scripts](references/scripts.md) |
+| How should a secret be resolved or encrypted? | [Secrets](references/secrets-management.md) |
+| Which template, shared fragment or function produces this value? | [Templating](references/templating.md) |
 
-Before rendering, inspect hooks, template command execution, secret providers,
-externals, modify scripts, and configured diff tools where present. A preview
-can execute code or disclose rendered data. Use an isolated source,
-destination, config, cache, and persistent state with no live credentials for
-fixtures. Preview the narrowest scope, including intended modes and deletions.
-Use existing authorization for source sync and live changes. After a scoped
-apply, verify the same targets and check the application that consumes them.
+A preview can execute code, fetch resources or reveal secrets. Before
+rendering, inspect relevant hooks, template commands, providers, externals,
+modify scripts and diff tools. Isolate source, destination, config, cache
+and persistent state for fixtures. Keep live credentials out.
+
+Preview the authorized targets including modes and deletions. Keep the
+same scope through apply and verification. Check the consuming application
+separately. Source sync and live apply can have different authorization.

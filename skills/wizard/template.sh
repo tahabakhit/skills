@@ -42,8 +42,8 @@ banner() {
   printf '\n%s%s  %s%s\n' "$BOLD" "$BLUE" "$1" "$RESET"
   printf '%s  %s stages%s\n\n' "$DIM" "$TOTAL_STAGES" "$RESET"
   printf '%s  You drive the browser; this wizard tells you exactly what to do and\n' "$DIM"
-  printf '  captures the values you copy back. Stop any time with Ctrl-C and re-run\n'
-  printf '  later, since it remembers values already saved.%s\n' "$RESET"
+  printf '  captures the values you copy back. Recheck completed actions before\n'
+  printf '  restarting. Only saved local values can be reused.%s\n' "$RESET"
   pause "Ready to start?"
 }
 
@@ -78,15 +78,15 @@ open_url() {
 # pause "msg" waits for the human to confirm they've done the manual part.
 pause() {
   printf '  %s%s%s ' "$DIM" "${1:-Press Enter to continue}" "$RESET"
-  read -r _ || true
+  read -r _ || exit 1
 }
 
 # confirm "question" is a y/N gate; returns success on yes.
 confirm() {
   local reply=""
   printf '  %s? %s [y/N] ' "$YELLOW" "$1"
-  read -r reply || true
-  [[ "$reply" =~ ^[Yy] ]]
+  read -r reply || return 1
+  [[ "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]
 }
 
 # _existing KEY: current value of KEY in ENV_FILE, if any, with write_env's single
@@ -216,9 +216,17 @@ step "On the API keys page, copy the Publishable key (starts pk_test_)."
 ask STRIPE_PUBLISHABLE_KEY "Paste the publishable key:"
 step "Click 'Reveal test key' on the Secret key row, then copy it."
 ask_secret STRIPE_SECRET_KEY "Paste the secret key:"
+if [[ -z "$STRIPE_PUBLISHABLE_KEY" || -z "$STRIPE_SECRET_KEY" ]]; then
+  warn "Both keys are required. Nothing was saved."
+  return 1
+fi
 write_env STRIPE_PUBLISHABLE_KEY "$STRIPE_PUBLISHABLE_KEY"
 write_env STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
-set_secret STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"   # CI needs this one
+if confirm "Set STRIPE_SECRET_KEY in the current GitHub repository?"; then
+  set_secret STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
+else
+  SKIPPED+=("GitHub secret STRIPE_SECRET_KEY")
+fi
 # ──────────────────────────────────────────────────────────────────────────
 
 finish

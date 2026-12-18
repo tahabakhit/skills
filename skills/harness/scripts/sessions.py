@@ -84,6 +84,8 @@ def options():
     if (a.model or a.by) and a.report not in ("cost", "summary"):
         p.error("--by and --model apply to summary and cost only")
     if a.report == "compare":
+        if a.limit < 2:
+            p.error("compare needs --limit of at least 2 for both windows")
         if not a.at or a.until or a.since:
             p.error("compare needs --at instead of --since/--until")
         span = min(timedelta(days=7), NOW - a.at)

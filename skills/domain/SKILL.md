@@ -1,49 +1,38 @@
 ---
 name: domain
-description: Use when defining or reconciling project concepts, ownership, invariants and state transitions, editing a glossary or recording an architecture decision (ADR). Skip routine renames, reading existing terms and generic code design.
+description: Resolve project terminology, ownership and lifecycle rules, or document them in a glossary or architecture decision record. Skip routine renames and lookups.
 ---
 
-# Define the project's language
+# Make a project rule precise
 
-Start with one real action and the words the user uses for it. Check the
-nearest docs, CLI help, examples, tests and code. Follow GLOSSARY-MAP.md
-if present. Two parts of a project can use the same word differently;
-identify the scope before declaring a conflict.
+Anchor the question in a real user action. Follow GLOSSARY-MAP.md when
+present and check the nearest definition, example or test. The same word
+can legitimately mean different things in different parts of a system.
 
-For a wording dispute, a scoped definition and a distinguishing example
-may settle it. For lifecycle or ownership questions, trace the action.
+**For a naming dispute**, give a scoped definition and an example that
+distinguishes the competing meanings. A retry might start a new attempt
+while retaining the same run. Explain which identity survives and why it
+matters to someone using the system.
 
-1. Identify what keeps its identity over time. If a job retries, is that
-   one run or two? Name each relationship, how many are allowed and who
-   owns the decision to create or end it.
-2. Check the rule against a concrete sequence. For example, suppose a run
-   owns many attempts but at most one may be active. Failure permits a
-   retry; cancellation ends the run. Can a late failure restart a cancelled
-   run? Identify the forbidden transition and who must reject it. Test
-   the proposed rule with a counterexample before treating it as settled.
-3. Show where current behavior and intended meaning disagree. Cite the
-   path or example. Recommend a term and ask only about unresolved choices.
-   Don't silently turn an implementation detail into a business rule.
-4. Restate the rule as an observable example. Return it to the plan or
-   use it as a first check when scaffolding. Don't rename code or create
-   project files just to settle vocabulary.
+**For a lifecycle rule**, trace who can create, change or end the relevant
+objects. Identify permitted relationships and the component that rejects
+an invalid transition. Test the proposed rule against a counterexample.
+If cancellation is final, a delayed failure must not restart the run.
 
-## Record only what was agreed
+Distinguish observed behavior, accepted policy and open proposals. Cite
+the conflicting evidence when they diverge. Ask about the unresolved
+business choice only if it affects the answer. Give a concrete input and
+expected result that someone could turn into a test.
 
-For discussion or work outside a repository, keep the result in chat.
-When asked to document, distinguish proposals from accepted decisions.
-Check for an existing record before assigning an ADR number.
-Follow local conventions. Create missing files only for actual content.
+## When asked to record the result
 
-- **Glossary:** In the relevant GLOSSARY.md, define project terms in one
-  or two sentences. Link related concepts by name. Include a rejected
-  synonym only if someone might actually confuse it. Keep storage,
-  implementation and decision history out of definitions.
+Follow existing project conventions. Leave code names and files alone
+during a terminology discussion.
 
-  **Attempt:** One execution of a **Run**. A retry starts another attempt
-  of the same run. Avoid: run.
-
-- **Decision:** Offer an ADR only for a costly-to-reverse choice with a
-  real alternative and a reason a future reader would otherwise miss.
-  In docs/adr/NNNN-short-slug.md, give the constraint, choice, rejected
-  alternative and consequence. Link superseded records; preserve history.
+- In the relevant GLOSSARY.md, define each term briefly and link related
+  concepts. Include a confusing synonym only when it helps readers.
+  Keep implementation history in the decision record.
+- For an expensive-to-reverse choice, capture its status, constraint,
+  decision, rejected alternative and consequence. Check existing records
+  before allocating `docs/adr/NNNN-short-slug.md`. Link superseded
+  decisions and preserve their history. Label proposals explicitly.

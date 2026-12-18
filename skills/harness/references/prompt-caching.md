@@ -22,7 +22,8 @@ like the provider's own API.
 
 ## Build for hits
 
-Order content from least to most likely to change:
+Where the protocol permits, put stable material before changing input.
+Preserve instruction priority and required message order. For example:
 
 ```text
 tool definitions -> fixed system prompt -> long reference material -> conversation so far -> new turn
@@ -30,8 +31,9 @@ tool definitions -> fixed system prompt -> long reference material -> conversati
 
 - Keep per-request metadata such as dates and request IDs out of the stable
   prefix when the protocol allows it.
-- Make rendering deterministic. Sort tools by name, serialise JSON with a fixed key
-  order, and never put generated IDs or hash-set iteration order into prompt text.
+- Keep serialization deterministic where order has no semantic effect.
+  Preserve required call IDs, signatures and replayed provider messages.
+  Keep incidental generated identifiers out of reusable instructions.
 - Keep the model and tool ordering stable across comparable turns. When the task
   needs a different model or tool set, make the change and measure its impact.
 - If the provider supports loading tool schemas on demand, use it to keep the fixed

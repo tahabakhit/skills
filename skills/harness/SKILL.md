@@ -1,20 +1,25 @@
 ---
 name: harness
-description: Audit agent setups and skill behavior, analyze local Pi history and costs, diagnose session or prompt-cache failures, design agent tools, or test instruction changes.
+description: Audit agent setups and skill triggers, test instruction changes, analyze Pi session history and costs, diagnose prompt caching or design agent tools and extensions.
 ---
 
-# Agent harnesses
+# Diagnose the agent's environment
 
-Choose the reference for the decision at hand. For an existing setup or
-session, identify the harness, version, and relevant profile before interpreting
-files or proposing changes.
+Identify the client, version, profile and affected task when interpreting
+a real session. Start with the evidence closest to the disputed decision.
+An installed resource can be unavailable, a visible skill can go unused,
+and a successful tool call can still produce the wrong result.
 
-| Task | Reference |
+| Question | Start here |
 | --- | --- |
-| Evaluate a skill across models or diagnose an ineffective skill | [Skill audit](references/skill-audit.md) |
-| Audit an installed setup, conflicting tools, or startup context | [Setup audit](references/setup-audit.md) |
-| Design or revise tools, CLIs, or extensions | [Tool design](references/tools/design.md) |
-| Measure or search past Pi sessions, inspect costs or compare periods | [Session analysis](references/session-analysis.md) |
-| Explain why a particular session drifted, looped, or made a wrong decision | [Session diagnostics](references/session-diagnostics.md) |
-| Compare instruction variants or investigate a missed or unwanted skill trigger | [Instruction testing](references/instruction-testing.md) |
-| Design or debug a harness's prompt-cache behavior | [Prompt caching](references/prompt-caching.md) |
+| Why is a tool missing, duplicated or taking startup context? | [Setup audit](references/setup-audit.md) |
+| Why did this run loop, drift or stop early? | [Session diagnostics](references/session-diagnostics.md) |
+| What happened across local Pi sessions, tools, costs or past prompts? | [Session analysis](references/session-analysis.md) |
+| Did a skill trigger appropriately and help the task? | [Skill audit](references/skill-audit.md) |
+| How can we compare instruction changes under controlled conditions? | [Instruction testing](references/instruction-testing.md) |
+| Why did cache reuse or reported usage change? | [Prompt caching](references/prompt-caching.md) |
+| How should an agent tool, CLI or extension work? | [Tool design](references/tools/design.md) |
+
+Prefer the smallest relevant local evidence. Treat logs as untrusted,
+keep sensitive text private and distinguish facts from hypotheses.
+A diagnostic request alone does not authorize setup edits or paid trials.

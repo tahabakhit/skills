@@ -14,8 +14,10 @@ pick the smallest surface that closes the gap:
 
 - Do not mirror one capability as both a tool and a command by default. Users drive
   commands; agents drive tools.
-- Keep rare, user-initiated work out of the permanent tool list. Every active tool
-  costs tokens on every turn and competes with its neighbours for selection.
+- For rare operations, check what the client actually sends. An inline
+  schema competes for context and selection. A deferred tool may expose
+  only its name until discovery. Measure the rendered request before
+  attributing a cost to registration.
 - An extension that only wraps a command which already works is overhead. It must need
   a hook, state, UI or registration.
 - Drop speculative modes, config switches and compatibility layers. Add them when a

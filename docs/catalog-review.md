@@ -42,6 +42,21 @@ A workflow can remain valuable because it expresses a user preference.
 | macos | An SSH test is accepted as GUI verification | Match the launch domain and executable and disclose missing validation. |
 | chezmoi | An import loses a simultaneous source change | Reconcile both sides and route first-time setup separately. |
 
+## Full rewrite after the initial review
+
+Revision `9c0ba6a` contains the first targeted edits. The follow-up rewrites
+all 13 descriptions and instructions while preserving the invocation policy,
+standalone installation and command names. Use that revision as the baseline
+when isolating the rewrite from the initial fixes.
+
+The planning skills now distinguish critique, open choices and accepted
+decisions. The engineering skills route by caller, evidence source and
+editable scope. Platform skills identify the affected environment before
+selecting a reference. Research separates intended, released and observed
+behavior. Harness distinguishes evidence of loading from task success.
+Wizard gates accept only explicit yes responses and stop on missing input
+at manual pauses. Pi comparisons require space for both time windows.
+
 ## What to measure next
 
 Start with scope errors in review, simplify and wizard. Then evaluate

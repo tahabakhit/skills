@@ -43,6 +43,11 @@ class Sessions(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def test_compare_requires_both_windows(self):
+        self.run_cli("compare", "--at", DAY, "--limit", "1", fail=True)
+        result = self.run_cli("compare", "--at", DAY, "--limit", "2")
+        self.assertEqual([row["group"] for row in result["rows"]], ["before", "after"])
+
     def test_pi_usage_and_linked_child_do_not_stack(self):
         self.session(message("assistant", usage=USAGE, model="alias", responseModel="real", provider="p"),
                      message("toolResult", toolName="Agent", usage=USAGE),

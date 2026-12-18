@@ -26,7 +26,8 @@ directory. No model, server, index or Hindsight connection is needed.
 ## Examples
 
 Replace the script path for nonstandard installations. Any report can
-use `--json` or `--limit N` (20 rows by default, up to 200).
+use `--json` or `--limit N` (20 rows by default, up to 200). A comparison
+requires room for both windows. Choose the command that answers the question.
 
 ```sh
 s="$HOME/.agents/skills/harness/scripts/sessions.py"

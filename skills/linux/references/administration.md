@@ -14,8 +14,10 @@ incident. Select useful fields or redact locally before sharing evidence.
 - For user services, run `systemctl --user` and `journalctl --user` in the
   affected user's context. Check socket or timer activation and the target
   service together. A timer can fire while its service still fails.
-- Inspect the effective unit and drop-ins with `systemctl cat "$unit"`, taking
-  care to avoid disclosing credentials in the output. Edit the owning
+- Compare the on-disk unit and drop-ins from `systemctl cat "$unit"` with
+  the loaded properties from `systemctl show "$unit" -p FragmentPath -p
+  DropInPaths -p NeedDaemonReload`. Use `--user` on both for a user unit.
+  Keep credential-bearing output local. Edit the owning
   configuration or a supported drop-in. Reloading unit definitions and
   restarting a service are separate operations.
 - For an earlier boot failure, establish which kernel, boot entry, and

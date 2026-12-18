@@ -24,6 +24,11 @@ creating or repairing managed ancestors. Review their modes too. [Status](https:
 | First | Last written to actual destination | Whether the local copy changed since the last apply |
 | Second | Actual destination to rendered target | What apply would change, including `R` for a scheduled script |
 
+A change in both columns can arise from a destination edit alone.
+Compare the source revision and current template inputs before inferring
+an independent source change. If the rendered and actual contents already
+agree, avoid importing just to clear the first column.
+
 Review both sides when they diverge. Edit the owning source for template
 changes. `add` imports a destination entry and `re-add` can import destination
 edits into existing source files. Review for private values and keep template

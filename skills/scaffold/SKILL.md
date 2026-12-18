@@ -1,27 +1,36 @@
 ---
 name: scaffold
-description: Bootstrap a new project or bare repository with a working entry point and a check that reproduces from a clean copy. Not for product design or adding features to an existing application.
+description: Bootstrap a new project or bare repository with a runnable entry point and a reproducible check. Skip feature work in existing applications.
 ---
 
-# Scaffold a repository
+# Deliver a working starting point
 
-1. Resolve the destination, stack and smallest observable result from the
-   request and workspace. Ask only about consequential gaps. Check the
-   parent workspace and Git root before running an initializer: it might
-   create a nested repository, overwrite files or install dependencies.
-   In a nonempty directory, generate a comparison in a temporary directory
-   and bring over only missing pieces. If a generated file conflicts with
-   an existing one, preserve the original and explain any remaining gap.
-2. Use the stack's existing toolchain and lockfile conventions. Connect one
-   public entry point to one check: invoke the CLI and assert its output or
-   import the library and verify a result. A generated placeholder test
-   doesn't count. If CI is requested, run that same command there.
-3. Document prerequisites, setup, first run, expected result and check command.
-   Rehearse the README in a clean copy containing only intended project files,
-   without local dependencies, ignored config or credentials. Verify that the
-   check exercises the promised behavior. If a placeholder could pass,
-   introduce a wrong result in the disposable copy, confirm the expected
-   failure, then restore and rerun. A missing dependency is no such proof.
-4. Report the location and exact commands verified. Don't infer a license,
-   hosting provider or visibility. Before an authorized push, check the remote
-   namespace and scan staged changes for secrets. Stop on findings.
+Choose the smallest public behavior that demonstrates the requested project.
+Use the destination workspace's toolchain, package manager and lockfile
+conventions. Resolve consequential ambiguity before committing to a stack.
+
+## Fit the destination
+
+Check the parent workspace, Git root and intended directory before using an
+initializer. Account for automatic installs, nested repositories and files
+it might replace. For a nonempty target, generate in a disposable directory
+and bring over missing pieces. Preserve existing content when integrating
+setup instructions. Flag unresolved collisions instead of overwriting them.
+
+## Prove the first use
+
+Connect the entry point to a check that fails when its behavior is wrong.
+For a CLI, invoke the command and assert meaningful output or exit status.
+For a library, import it as a consumer would. Use the same check in CI
+when CI is requested.
+
+Document prerequisites, setup, first run, expected result and check command.
+Rehearse those instructions in a clean copy with only intended files and
+no inherited project dependencies, ignored config or credentials. If a
+placeholder could pass, break the promised result in that copy, verify the
+specific failure, restore it and rerun.
+
+Report the location, verified commands and any missing verification.
+Leave license, hosting and visibility choices to the user. Before an
+authorized push, verify the target namespace and inspect staged changes
+for secrets. Resolve findings before publishing.
