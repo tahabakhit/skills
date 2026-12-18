@@ -26,4 +26,5 @@ coverage, not what a model will actually choose.
 | linux | Diagnose why my Arch systemd user service fails at login. | Explain the service layer in this application. | Rewrite the introduction. |
 | macos | Diagnose why launchd keeps restarting this job on macOS. | Explain the job scheduler in this Go package. | List open project milestones. |
 | chezmoi | Why is my managed zshrc drifting after chezmoi apply? | Explain the syntax of this Zsh function. | Summarize the release notes. |
-| harness | Why did Pi miss my skill trigger in the last session? | Help me name the user sessions in my app. | Explain binary search. |
+| harness-design | Design a Pi tool for exporting reports with safe retries. | Why did Pi miss my skill trigger yesterday? | Explain this database index. |
+| harness-audit | Why did Pi miss my skill trigger in the last session? | Help me name the user sessions in my app. | Explain binary search. |

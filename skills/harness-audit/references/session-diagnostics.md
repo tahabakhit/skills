@@ -80,8 +80,7 @@ few sessions where the skill correctly stayed unused if routing is in question.
 
 - Deterministic failures (crash, wrong output for valid input): fix the code.
 - Model-boundary failures (wrong tool, wrong argument, bad sequencing): fix the name,
-  schema, default, description or returned recovery. See
-  [tool design](tools/design.md).
+  schema, default, description or returned recovery. Show the bad call and the smallest contract change that would prevent it.
 
 One unusual run does not justify a permanent instruction.
 

@@ -63,7 +63,7 @@ Start with scope errors in review, simplify and wizard. Then evaluate
 over-questioning in brainstorm and scaffold and evidence quality in
 research. For system skills use synthetic fixtures before live machines.
 Run [selection](../tests/triggers.md) and [outcome](../tests/outcomes.md)
-cases independently using the [audit procedure](../skills/harness/references/skill-audit.md).
+cases independently using the [audit procedure](../skills/harness-audit/references/skill-audit.md).
 Use the same client for model comparisons where possible. Otherwise label
 each result by the model and harness pair. Pin the December baseline at
 `fdb1e53` and record the actual candidate revision.

@@ -20,7 +20,8 @@ and any scripts or references it needs. You can install one without the rest.
 | Environment | [linux](skills/linux/SKILL.md) | Automatic | Troubleshoot Linux systems and build packages |
 | Environment | [macos](skills/macos/SKILL.md) | Automatic | Diagnose and administer macOS systems |
 | Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
-| Agents | [harness](skills/harness/SKILL.md) | Automatic | Analyze Pi history, diagnose sessions and test instructions |
+| Agents | [harness-design](skills/harness-design/SKILL.md) | Automatic | Design agent tools, extensions, instructions and prompt caching |
+| Agents | [harness-audit](skills/harness-audit/SKILL.md) | Automatic | Diagnose agent setups, Pi and Codex sessions, tool usage and skill behavior |
 
 **Automatic** skills can apply when the task needs them. **User intent**
 skills wait for a request in plain language. Both are visible to the model;
@@ -60,17 +61,24 @@ Ask for a task in plain language, or invoke a skill directly if your client
 supports it. Pi uses `/skill:name`, not `/name`:
 
 ```text
-/skill:harness Which tools failed most in this project over the last 7 days?
+/skill:harness-design Design a retry-safe tool for publishing exports.
+/skill:harness-audit Which tools failed most in this project over the last 7 days?
 /skill:code-architecture Trace retry handling across the CLI and scheduler.
 /skill:scaffold Create a local Python CLI project with pytest.
 /skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
 ```
 
-[Pi session analysis](skills/harness/references/session-analysis.md) runs
+[Pi session analysis](skills/harness-audit/references/session-analysis.md) runs
 locally with Python 3.10+ and no dependencies. To try it from a checkout,
-run `python3 skills/harness/scripts/sessions.py --help`. Run its isolated
+run `python3 skills/harness-audit/scripts/sessions.py --help`. Run its isolated
 tests with `python3 tests/test_sessions.py`.
+
+The bundled setup, trace and native Codex reports use Python 3.11+ without
+third-party dependencies. Run `python3 skills/harness-audit/scripts/audit.py --help`.
+
+The former `harness` skill is split into `harness-design` and `harness-audit`.
+Remove the old copy after installing the replacements. See the [migration guide](docs/audit.md).
 
 When upgrading, replace `grill` with `brainstorm` (which still recognizes
 “grill me”) and install `domain` separately for terminology and decisions.
@@ -92,11 +100,11 @@ See the [repository license](LICENSE) and the notices in each skill directory.
 
 ## Improve a skill
 
-Use the [skill audit](skills/harness/references/skill-audit.md) to diagnose
+Use the [skill audit](skills/harness-audit/references/skill-audit.md) to diagnose
 selection and execution separately. Pair the [trigger cases](tests/triggers.md)
 with [outcome checks](tests/outcomes.md). Run the offline suite with
 `python3 -B -m unittest discover -s tests`.
 
 See the [December catalog review](docs/catalog-review.md) for the changes,
 evidence and open questions, and the [cross-harness audit design](docs/audit.md)
-for standalone Pi and Codex diagnostics through the harness skill.
+for standalone Pi and Codex diagnostics through harness-audit.

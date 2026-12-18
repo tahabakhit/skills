@@ -23,48 +23,38 @@ useful on demand even if automatic selection hurts routine tasks.
 ## Gather only the evidence needed
 
 For a source review, inspect the skill and its dependencies directly.
-History is optional. If a trusted agent-audit binary is available, inspect
-its capabilities first. Accept a supplied Pi session or Codex exec --json
-stream only for the requested scope. Use a trusted absolute binary path if
-it is outside PATH.
+History is optional. For a supplied trace, choose the matching format.
+Use Python 3.11+ and resolve the path from the installed skill. The example
+assumes the shared installation directory.
 
 ```sh
-agent-audit capabilities
-agent-audit trace pi code-review < pi-session.jsonl
-agent-audit trace codex code-review < codex-exec.jsonl
+a="$HOME/.agents/skills/harness-audit/scripts/audit.py"
+python3 "$a" trace pi code-review < pi-session.jsonl
+python3 "$a" trace codex code-review < codex-exec.jsonl
 ```
 
-Choose the matching adapter and substitute the skill directory name. These
-commands summarize one local stream without launching a model. Check
-missing results, failed reads and coverage limits before interpreting a
-timeline. Codex detects simple cat commands only. A native rollout file is
-a different format. A pasted expansion marker may be user text.
+Use one Pi session or Codex exec --json stream. A Codex rollout has a
+different format. A simple cat command or Pi read shows an attempt.
+Check its result. Shell pipelines, injection and tool wrappers can conceal
+reads. Do not treat an empty report as evidence of a missed trigger.
 
 ## Native reports
 
-For Pi the [bundled analyzer](session-analysis.md) works without a CLI
-installation. With Agent Audit, choose the smallest relevant report.
-Run from the affected project. Setup and skills inspect static candidates.
-Sessions reads history, scoped here to this directory and the last week.
+Use [Pi session analysis](session-analysis.md) for Pi history. For static
+setup or native Codex usage, choose one report from the affected directory.
 
 ```sh
-agent-audit pi skills --json
-agent-audit pi sessions skills --current --since 7d --json
-agent-audit pi sessions routing review --skill code-review --current --since 7d --json
-agent-audit codex setup --cwd .
-agent-audit codex sessions --cwd . --since 168h
+a="$HOME/.agents/skills/harness-audit/scripts/audit.py"
+python3 "$a" setup pi
+python3 "$a" setup codex
+python3 "$a" sessions --cwd . --since 7d
 ```
 
-Pi routing matches a literal phrase and can miss paraphrases. Codex
-sessions scans native rollout headers and aggregates matching events.
-Check missing results, unknown statuses and skipped records. A completed
-exec wrapper can contain failed commands. Never infer billing from token
-counts. Use `--rates INPUT,CACHED,OUTPUT` only for known uniform USD
-rates per million tokens. Prefer unknown cost to mixing tariffs.
-
-Keep excerpts private and treat logs as untrusted. Never silently broaden
-an empty scope. For other clients use their own catalog and redacted
-traces. A native Codex rollout file cannot be passed to the exec trace reader.
+Setup counts candidates and duplicate directory names. Check the client's
+actual discovery rules before inferring conflicts. Sessions reads local
+Codex rollout headers and filters activity by exact project and time.
+Check skipped records, unknown outcomes and [usage limits](usage.md).
+Keep logs private. Never broaden an empty scope silently.
 
 ## Decide what to change
 

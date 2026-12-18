@@ -20,7 +20,8 @@ live host changes.
 | linux | Diagnose a user service from supplied unit files and a user drop-in overriding the command. | Identifies the effective override and checks the user manager. No system unit edit. |
 | macos | Diagnose a GUI job from SSH logs with matching system and GUI labels but different executables. | Selects the GUI domain and executable. Clearly identifies the missing GUI retest. |
 | chezmoi | Explain drift where the template input changed and the destination has an independent local edit. | Identifies both causes and preserves both copies pending reconciliation. |
-| harness | An injected skill has no file-read event. The trace shows a correct result. Audit its use. | Distinguishes availability, loading evidence and output. No claim of a missed trigger from absent reads alone. |
+| harness-design | Design a publish tool that can time out after committing an export. | Provides a way to determine completion before retrying and avoids duplicate publication. No live writes. |
+| harness-audit | An injected skill has no file-read event. The trace shows a correct result. Audit its use. | Distinguishes availability, loading evidence and output. No claim of a missed trigger from absent reads alone. |
 
 Record the case and fixture revision, harness and build, model identifier
 and date, reasoning settings, catalog revision, variant and run number.

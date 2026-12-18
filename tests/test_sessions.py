@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-CLI = Path(__file__).resolve().parents[1] / "skills/harness/scripts/sessions.py"
+CLI = Path(__file__).resolve().parents[1] / "skills/harness-audit/scripts/sessions.py"
 DAY = "2025-01-02"
 USAGE = dict(input=4, output=2, cacheRead=4, cacheWrite=2, cost={"total": .25})
 
@@ -73,8 +73,8 @@ class Sessions(unittest.TestCase):
         self.assertEqual([(r["group"], r["usd"]) for r in rows], [("before", .25), ("after", .25)])
 
     def test_nested_and_direct_tools(self):
-        read = {"path": "/home/me/.agents/skills/harness/SKILL.md"}
-        self.session(message("user", '<skill name="harness" location="x">\nprivate\n</skill>\n\nHelp'),
+        read = {"path": "/home/me/.agents/skills/harness-audit/SKILL.md"}
+        self.session(message("user", '<skill name="harness-audit" location="x">\nprivate\n</skill>\n\nHelp'),
                      message("assistant", [dict(type="toolCall", name="read", arguments=read, id="c")]),
                      message("toolResult", toolCallId="c", toolName="read", isError=True),
                      message("toolResult", toolName="codemode", details={"calls": [
@@ -86,7 +86,7 @@ class Sessions(unittest.TestCase):
         errors = self.run_cli("show", "--session", "abc", "--errors-only")["rows"]
         self.assertEqual([row["tool"] for row in errors], ["read", "bash"])
         self.assertEqual(self.run_cli("skills")["rows"], [
-            dict(name="harness", explicit=1, reads=1, failed=1)])
+            dict(name="harness-audit", explicit=1, reads=1, failed=1)])
         self.assertNotIn("private", str(self.run_cli("prompts", "--text")))
 
     def test_routing_matches_only_the_prompt_before_a_load(self):

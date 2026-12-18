@@ -30,7 +30,7 @@ use `--json` or `--limit N` (20 rows by default, up to 200). A comparison
 requires room for both windows. Choose the command that answers the question.
 
 ```sh
-s="$HOME/.agents/skills/harness/scripts/sessions.py"
+s="$HOME/.agents/skills/harness-audit/scripts/sessions.py"
 python3 "$s" summary
 python3 "$s" cost --by day --since 14d
 python3 "$s" cost --by project --all-projects --since 30d

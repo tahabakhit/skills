@@ -1,40 +1,22 @@
-# Audit agent behavior with the harness skill
+# Migrating from harness
 
-The [harness skill](../skills/harness/SKILL.md) owns the workflow. The
-optional [private Agent Audit CLI](https://github.com/tahabakhit/agent-audit)
-collects local evidence for Pi and Codex. No Pi extension, profile or
-startup hook is required. The CLI is distributed separately from this
-MIT-licensed catalog. The skill works without it.
+Install either skill independently or both together.
 
-## Installation and migration
+- [harness-design](../skills/harness-design/SKILL.md) designs tools,
+  instructions, extensions and prompt caching.
+- [harness-audit](../skills/harness-audit/SKILL.md) investigates setup,
+  sessions, usage, failed calls and skill selection.
 
-Install the harness skill like any other skill in this catalog. For CLI
-reports, select a [release](https://github.com/tahabakhit/agent-audit/releases)
-for Linux or macOS and amd64 or arm64. Verify the archive against the
-release SHA256SUMS, extract into an empty directory and put agent-audit
-on PATH. Check `agent-audit capabilities` before choosing a report.
+Replace the old harness directory in the same installation scope. Reload
+the client and verify the two new names. Update explicit invocations to
+match the task. No Pi extension, separate binary or profile change is needed.
 
-The standalone command replaces the old /audit extension and pi-audit
-binary. Use `agent-audit pi` for Pi diagnostics. History requires an
-explicit scope. Existing installations may retain old files. Check which
-profile owns them before removing local copies. No migration of settings
-or history is needed to use the skill.
+The [audit reports](../skills/harness-audit/references/skill-audit.md)
+use Python 3.11+ and its standard library. The existing Pi history script
+also works with Python 3.10. No reports are sent to a service. Local
+history may contain sensitive data. Keep the project and time scope narrow.
 
-## Evidence and limits
-
-Use the [skill audit procedure](../skills/harness/references/skill-audit.md)
-to distinguish discovery, selection and the result. Check the installed
-client and model before interpreting historical evidence. Setup reports
-show candidates. A missing file read can mean the skill was injected.
-A successful read cannot establish that a rule affected a decision.
-
-Keep reports local. Check skipped records, missing results, time ranges
-and workload before comparing counts. Pi and Codex expose different tool
-and cache semantics. Codex exec wrapper status describes the wrapper
-alone. Supplied rates give an estimate for one tariff. Absent pricing
-is unknown. No scheduled collection, model calls or automatic repairs
-are part of the skill.
-
-The [staged review exercise](../tests/outcomes.md) demonstrates how to
-check the result independently of trace evidence. It measures changes
-to the index and working copy. A reviewer still grades the finding.
+The skill focuses on read-only diagnosis. The former standalone tool's
+snapshot acknowledgements and Pi settings repair are outside this workflow.
+The [staged review exercise](../tests/outcomes.md) checks the result of
+a review separately from evidence that the agent read a skill.
