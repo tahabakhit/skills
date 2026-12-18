@@ -1,6 +1,6 @@
 ---
 name: harness
-description: Audit agent setups and skill triggers, test instruction changes, analyze Pi session history and costs, diagnose prompt caching or design agent tools and extensions.
+description: Audit agent setups and skill triggers, test instruction changes, analyze Pi or Codex sessions and usage, diagnose prompt caching or design agent tools and extensions.
 ---
 
 # Diagnose the agent's environment
@@ -15,6 +15,7 @@ and a successful tool call can still produce the wrong result.
 | Why is a tool missing, duplicated or taking startup context? | [Setup audit](references/setup-audit.md) |
 | Why did this run loop, drift or stop early? | [Session diagnostics](references/session-diagnostics.md) |
 | What happened across local Pi sessions, tools, costs or past prompts? | [Session analysis](references/session-analysis.md) |
+| How do I inspect Codex configuration, tool failures or token usage? | [Native reports](references/skill-audit.md#native-reports) |
 | Did a skill trigger appropriately and help the task? | [Skill audit](references/skill-audit.md) |
 | How can we compare instruction changes under controlled conditions? | [Instruction testing](references/instruction-testing.md) |
 | Why did cache reuse or reported usage change? | [Prompt caching](references/prompt-caching.md) |

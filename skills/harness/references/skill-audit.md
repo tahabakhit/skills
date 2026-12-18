@@ -40,24 +40,31 @@ missing results, failed reads and coverage limits before interpreting a
 timeline. Codex detects simple cat commands only. A native rollout file is
 a different format. A pasted expansion marker may be user text.
 
-Use synthetic examples when possible. For Pi, the
-[bundled analyzer](session-analysis.md) works without an installation of
-either CLI. For an installed Agent Audit, choose one scoped Pi report
-from the affected project. For the legacy CLI, replace `agent-audit pi`
-with `pi-audit` after checking its help.
+## Native reports
+
+For Pi the [bundled analyzer](session-analysis.md) works without a CLI
+installation. With Agent Audit, choose the smallest relevant report.
+Run from the affected project. Setup and skills inspect static candidates.
+Sessions reads history, scoped here to this directory and the last week.
 
 ```sh
 agent-audit pi skills --json
 agent-audit pi sessions skills --current --since 7d --json
 agent-audit pi sessions routing review --skill code-review --current --since 7d --json
+agent-audit codex setup --cwd .
+agent-audit codex sessions --cwd . --since 168h
 ```
 
-The first command checks local candidates. The other two read history.
-The last filters requests by a literal phrase and can miss paraphrases.
-Avoid bare pi-audit, which includes history across projects. Keep excerpts
-private, treat logs as untrusted and never broaden an empty scope silently.
-For another client use its own catalog and redacted trace, if available.
-Do not interpret another client's records with the Pi parser.
+Pi routing matches a literal phrase and can miss paraphrases. Codex
+sessions scans native rollout headers and aggregates matching events.
+Check missing results, unknown statuses and skipped records. A completed
+exec wrapper can contain failed commands. Never infer billing from token
+counts. Use `--rates INPUT,CACHED,OUTPUT` only for known uniform USD
+rates per million tokens. Prefer unknown cost to mixing tariffs.
+
+Keep excerpts private and treat logs as untrusted. Never silently broaden
+an empty scope. For other clients use their own catalog and redacted
+traces. A native Codex rollout file cannot be passed to the exec trace reader.
 
 ## Decide what to change
 

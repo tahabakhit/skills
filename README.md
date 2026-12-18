@@ -99,4 +99,4 @@ with [outcome checks](tests/outcomes.md). Run the offline suite with
 
 See the [December catalog review](docs/catalog-review.md) for the changes,
 evidence and open questions, and the [cross-harness audit design](docs/audit.md)
-for the standalone CLI, optional adapters and remaining migration work.
+for standalone Pi and Codex diagnostics through the harness skill.
