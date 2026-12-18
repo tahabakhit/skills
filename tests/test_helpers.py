@@ -58,6 +58,23 @@ class HelperTests(unittest.TestCase):
                                   f'{gate} "Continue?" </dev/null')
             self.assertNotEqual(result.returncode, 0)
 
+    def test_declined_secret_is_optional(self):
+        template = (SKILLS / "wizard/template.sh").read_text()
+        script = template.split('run_wizard "$@"')[0] + """
+open_url() { :; }
+gh() { touch called; return 1; }
+run_wizard <<'INPUT'
+
+pk_test_dummy
+sk_test_dummy
+no
+INPUT
+"""
+        result = self.command("bash", script=script)
+        self.assertFalse((self.root / "called").exists())
+        self.assertNotIn("still to do", result.stdout)
+        self.assertTrue((self.root / ".env").exists())
+
     def test_wizard_upsert(self):
         library = (SKILLS / "wizard/template.sh").read_text().split("# STAGES:", 1)[0]
         env = self.root / ".env"

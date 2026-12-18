@@ -15,8 +15,8 @@ incident. Select useful fields or redact locally before sharing evidence.
   affected user's context. Check socket or timer activation and the target
   service together. A timer can fire while its service still fails.
 - Compare the on-disk unit and drop-ins from `systemctl cat "$unit"` with
-  the loaded properties from `systemctl show "$unit" -p FragmentPath -p
-  DropInPaths -p NeedDaemonReload`. Use `--user` on both for a user unit.
+  the loaded properties from
+  `systemctl show "$unit" -p FragmentPath -p DropInPaths -p NeedDaemonReload`. Use `--user` on both for a user unit.
   Keep credential-bearing output local. Edit the owning
   configuration or a supported drop-in. Reloading unit definitions and
   restarting a service are separate operations.

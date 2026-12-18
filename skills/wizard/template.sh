@@ -224,8 +224,6 @@ write_env STRIPE_PUBLISHABLE_KEY "$STRIPE_PUBLISHABLE_KEY"
 write_env STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
 if confirm "Set STRIPE_SECRET_KEY in the current GitHub repository?"; then
   set_secret STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
-else
-  SKIPPED+=("GitHub secret STRIPE_SECRET_KEY")
 fi
 # ──────────────────────────────────────────────────────────────────────────
 
