@@ -2,7 +2,7 @@
 """Local setup, Codex usage and skill-read evidence. Python 3.11+."""
 import argparse
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import math
 import os
@@ -12,7 +12,16 @@ import sys
 import tomllib
 
 sys.dont_write_bytecode = True
-from sessions import instant, when
+from sessions import instant, skill_names, when
+
+try:
+    from compression import zstd
+except ImportError:  # Python < 3.14 or built without libzstd
+    zstd = None
+
+STREAM_ERRORS = (OSError, EOFError, TypeError, KeyError, AttributeError, ValueError)
+if zstd is not None:
+    STREAM_ERRORS += (zstd.ZstdError,)
 
 
 def profile(client):
@@ -85,12 +94,6 @@ def records(stream, stats):
             yield obj
 
 
-def matches(command, skill):
-    match = re.fullmatch(r"""(?:(?:[\w/]+sh|sh) -lc )?['"]?cat (?:-- )?([\w./-]+)['"]?""",
-                         command or "")
-    return bool(match and Path(match[1]).parts[-2:] == (skill, "SKILL.md"))
-
-
 def trace(client, skill):
     stats, pending, events = Counter(), set(), []
     rows = records(sys.stdin.buffer, stats)
@@ -109,9 +112,8 @@ def trace(client, skill):
                 stats["turns"] += 1
             elif msg["role"] == "assistant":
                 for part in msg.get("content", []):
-                    if isinstance(part, dict) and part.get("type") == "toolCall" and part.get("name") == "read":
-                        path = Path(part.get("arguments", {}).get("path", ""))
-                        if path.parts[-2:] == (skill, "SKILL.md"):
+                    if isinstance(part, dict) and part.get("type") == "toolCall":
+                        if skill in skill_names(part.get("name"), part.get("arguments")):
                             pending.add(part["id"])
                             events.append([line, "attempt"])
             elif msg["role"] == "toolResult" and msg.get("toolCallId") in pending:
@@ -124,7 +126,7 @@ def trace(client, skill):
             if item["type"] != "command_execution":
                 continue
             key = item["id"]
-            if key not in pending and matches(item.get("command"), skill):
+            if key not in pending and skill in skill_names("bash", item):
                 pending.add(key)
                 events.append([line, "attempt"])
             if kind == "item.completed" and key in pending:
@@ -136,7 +138,7 @@ def trace(client, skill):
     if not stats["turns"] or stats["truncated"]:
         raise ValueError
     return dict(stats, observations=events, missing_results=len(pending),
-                limits="Explicit Pi reads and simple Codex cat commands only. Outcomes do not prove compliance.")
+                limits="Direct reads and simple shell candidates only. Command status does not prove a file was read.")
 
 
 def outcome(tool, output):
@@ -162,7 +164,8 @@ def scan(stream, cwd, start, end, stats, tools):
     if header.get("type") != "session_meta":
         stats["invalid_headers"] += 1
         return
-    if header["payload"]["cwd"] != str(cwd):
+    project = header["payload"]["cwd"]
+    if cwd is not None and project != str(cwd):
         return
     active, tasks, prompts = False, 0, 0
     pending = {}
@@ -208,20 +211,38 @@ def scan(stream, cwd, start, end, stats, tools):
     stats["missing_results"] += len(pending)
 
 
-def sessions(cwd, start, rates):
-    end = datetime.now(timezone.utc)
+def sessions(cwd, start, end, rates):
     root = profile("codex") / "sessions"
     if not root.is_dir() or start >= end:
         raise ValueError
     stats, tools = Counter(), Counter()
-    for path in root.rglob("rollout-*.jsonl"):
+    for path in root.rglob("rollout-*.jsonl*"):
         if path.is_symlink() or not path.is_file():
             continue
+        compressed = path.name.endswith(".jsonl.zst")
+        if not compressed and path.suffix != ".jsonl":
+            continue
+        if compressed:
+            plain = path.with_suffix("")
+            if plain.is_file() and not plain.is_symlink():
+                stats["duplicate_archives"] += 1
+                continue
+            if zstd is None:
+                stats["unsupported_archives"] += 1
+                continue
+        # Discard partial counts if a corrupt stream fails partway through.
+        local, calls = Counter(), Counter()
         try:
-            with path.open("rb") as stream:
-                scan(stream, cwd, start, end, stats, tools)
-        except (OSError, TypeError, KeyError, AttributeError):
-            stats["skipped"] += 1
+            opener = zstd.open if compressed else open
+            with opener(path, "rb") as stream:
+                scan(stream, cwd, start, end, local, calls)
+        except STREAM_ERRORS:
+            stats["skipped_files"] += 1
+            continue
+        stats.update(local)
+        tools.update(calls)
+        if compressed:
+            stats["compressed_sessions"] += local["sessions"]
     estimate = None
     if rates:
         a, b, c = map(float, rates.split(","))
@@ -232,7 +253,8 @@ def sessions(cwd, start, rates):
                         stats["output"] * c) / 1e6
     return dict(stats, sessions=stats["sessions"], turns=stats["turns"], tools=tools,
                 since=start.isoformat(), until=end.isoformat(), estimated_usd=estimate,
-                limits="Exact cwd. Wrapper status excludes nested commands. Replayed sessions may overlap.")
+                scope="all" if cwd is None else "cwd",
+                limits="Wrapper status excludes nested commands. Replayed sessions may overlap.")
 
 
 def main():
@@ -244,10 +266,14 @@ def main():
             sub.add_argument("client", choices=("codex", "pi"))
         if command == "trace":
             sub.add_argument("skill")
-        else:
+        elif command == "setup":
             sub.add_argument("--cwd", type=Path, default=Path.cwd())
-        if command == "sessions":
-            sub.add_argument("--since", type=when, default="7d")
+        else:
+            scope = sub.add_mutually_exclusive_group()
+            scope.add_argument("--cwd", type=Path, default=Path.cwd())
+            scope.add_argument("--all-projects", action="store_true")
+            sub.add_argument("--since", type=when)
+            sub.add_argument("--until", type=when, default=datetime.now(timezone.utc))
             sub.add_argument("--rates", metavar="INPUT,CACHED,OUTPUT")
     args = parser.parse_args()
     if args.command == "trace":
@@ -257,7 +283,8 @@ def main():
         raise ValueError
     if args.command == "setup":
         return setup(args.client, cwd)
-    return sessions(cwd, args.since, args.rates)
+    start = args.since or args.until - timedelta(days=7)
+    return sessions(None if args.all_projects else cwd, start, args.until, args.rates)
 
 
 if __name__ == "__main__":

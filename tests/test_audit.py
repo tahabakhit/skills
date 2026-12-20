@@ -52,6 +52,11 @@ class AuditTests(unittest.TestCase):
                                                "isError": True}}]
         self.assertEqual(self.report("trace", "pi", "review", rows=pi)["observations"][-1],
                          [4, "failed"])
+        call = pi[2]["message"]["content"][0]
+        call["arguments"]["path"] = ["other/SKILL.md", "review/SKILL.md"]
+        self.assertEqual(self.report("trace", "pi", "review", rows=pi)["observations"][0], [3, "attempt"])
+        call.update(name="bash", arguments={"command": "bash -lc 'cd repo; cat review/SKILL.md'"})
+        self.assertEqual(self.report("trace", "pi", "review", rows=pi)["observations"][-1], [4, "failed"])
         self.report("trace", "codex", "review", rows=pi, fail=True)
         item = {"type": "command_execution", "id": "x"}
         codex = [{"type": "thread.started"}, {"type": "turn.started"},
@@ -79,3 +84,30 @@ class AuditTests(unittest.TestCase):
         report = self.report("sessions", "--rates", "2,1,3")
         self.assertEqual([report[k] for k in ("sessions", "turns", "samples", "failed")], [1]*4)
         self.assertEqual(report["estimated_usd"], 31 / 1e6)
+
+    def test_zstd_and_plain_mirror(self):
+        folder = self.root / ".codex/sessions"
+        folder.mkdir(parents=True)
+        broken = folder / "rollout-bad.jsonl.zst"
+        broken.write_bytes(b"private-value")
+        try:
+            from compression import zstd
+        except ImportError:
+            self.assertEqual(self.report("sessions")["unsupported_archives"], 1)
+            return
+        for name, cwd in [("first", self.root), ("second", self.root / "other")]:
+            path = folder / f"rollout-{name}.jsonl"
+            rows = [{"type": "session_meta", "payload": {"cwd": str(cwd)}},
+                    {"type": "event_msg", "timestamp": "2025-01-02T10:00:00Z",
+                     "payload": {"type": "task_started"}}]
+            data = b"".join(json.dumps(row).encode() + b"\n" for row in rows)
+            path.with_suffix(".jsonl.zst").write_bytes(zstd.compress(data))
+            if name == "second":
+                path.write_bytes(data)
+        args = ("sessions", "--since", "2025-01-02", "--until", "2025-01-03")
+        result = self.report(*args)
+        for key in ("sessions", "turns", "compressed_sessions", "duplicate_archives", "skipped_files"):
+            self.assertEqual(result[key], 1)
+        self.assertEqual(self.report(*args, "--all-projects")["sessions"], 2)
+        self.assertEqual(self.report("sessions", "--until", "2025-01-02")["sessions"], 0)
+        self.report(*args, "--all-projects", "--cwd", ".", fail=True)

@@ -9,11 +9,12 @@ import math
 import os
 from pathlib import Path
 import re
+import shlex
 import sys
 
 UTC = timezone.utc
 NOW = datetime.now(UTC)
-COMMANDS = ("summary", "cost", "tools", "skills", "prompts", "corrections",
+COMMANDS = ("summary", "cost", "tools", "volume", "skills", "prompts", "corrections",
             "search", "show", "compare", "routing")
 CORRECTION = re.compile(
     r"^(?:no\b|nope\b|wrong\b|actually\b|stop\b|don['’]t\b|do not\b|"
@@ -55,8 +56,8 @@ def options():
     scope.add_argument("--all-projects", action="store_true")
     p.add_argument("--root", type=Path, help="Pi sessions directory (overrides profile)")
     p.add_argument("--session", help="unique session ID or prefix within scope")
-    p.add_argument("--source", choices=("main", "linked"), default="main",
-                   help="linked: child/ambiguous sessions only; never sum both sources")
+    p.add_argument("--source", choices=("main", "linked", "native"), default="main",
+                   help="linked: child/ambiguous sessions; native: pi-agents runs. Never add to parent totals.")
     p.add_argument("--since", type=when)
     p.add_argument("--until", type=when)
     p.add_argument("--at", type=when, help="change boundary for compare")
@@ -105,18 +106,19 @@ def options():
 
 def session_root(a):
     agent = Path(os.getenv("PI_CODING_AGENT_DIR", "~/.pi/agent")).expanduser()
+    if a.source == "native":
+        return a.root.expanduser() if a.root else agent / "agents/runs"
     root = a.root or os.getenv("PI_CODING_AGENT_SESSION_DIR")
     settings = agent / "settings.json"
     if not root and settings.is_file():
         root = json.loads(settings.read_text()).get("sessionDir")
-    path = Path(root or agent / "sessions").expanduser()
-    if not path.is_dir():
-        raise ValueError("sessions directory unavailable; specify --root")
-    return path
+    return Path(root or agent / "sessions").expanduser()
 
 
 def sessions(a, root, warnings):
     # Only inspect headers to establish scope. Never follow parentSession paths.
+    if not root.is_dir():
+        raise ValueError("sessions directory unavailable; specify --root")
     selected = []
     for path in root.rglob("*.jsonl"):
         if path.is_symlink() or not path.is_file():
@@ -197,8 +199,7 @@ def operations(msg, pending):
     args = pending.pop(msg.get("toolCallId"), None)
     name = msg.get("toolName", "?")
     calls = (msg.get("details") or {}).get("calls") if name == "codemode" else None
-    if not calls or msg.get("isError"):
-        yield name, args, bool(msg.get("isError"))
+    yield name, args, bool(msg.get("isError")), False
     for call in calls or []:
         preview = call.get("args")
         if isinstance(preview, str):
@@ -206,7 +207,100 @@ def operations(msg, pending):
                 preview = json.loads(preview)
             except ValueError:
                 preview = None
-        yield call.get("name", "?"), preview, call.get("status") != "ok"
+        yield call.get("name", "?"), preview, call.get("status") != "ok", True
+
+
+def shell_paths(command):
+    """Conservative read candidates, never evaluate shell input or substitutions."""
+    if not isinstance(command, str) or "SKILL.md" not in command or "<<" in command:
+        return
+
+    def tokens(text):
+        lexer = shlex.shlex(text, posix=True, punctuation_chars=";|&<>\n")
+        lexer.whitespace_split = True
+        lexer.whitespace = " \t\r"
+        return list(lexer)
+
+    try:
+        words = tokens(command)
+        if len(words) == 3 and Path(words[0]).name in ("bash", "sh", "zsh") and words[1] in ("-lc", "-c"):
+            words = tokens(words[2])
+    except ValueError:
+        return
+    start = True
+    reading = False
+    for word in words:
+        if word and all(c in ";|&\n" for c in word):
+            start, reading = True, False
+        elif start:
+            reading = Path(word).name in ("cat", "head", "tail", "bat")
+            start = False
+        elif word in (">", ">>"):
+            reading = False
+        elif reading:
+            yield word
+
+
+def skill_names(name, args):
+    if not isinstance(args, dict):
+        return
+    if name == "read":
+        paths = args.get("path", [])
+        if not isinstance(paths, list):
+            paths = [paths]
+    elif name == "bash":
+        paths = shell_paths(args.get("command"))
+    else:
+        return
+    for value in paths:
+        if isinstance(value, str) and value.endswith("/SKILL.md"):
+            skill = Path(value).parent.name
+            if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", skill):
+                yield skill
+
+
+def volume_group(msg):
+    # Attribute a batch once, even when several nested calls return text.
+    name = msg.get("toolName", "?")
+    if name != "codemode":
+        return name
+    calls = (msg.get("details") or {}).get("calls") or []
+    tools = {c.get("name", "?") for c in calls if isinstance(c, dict)}
+    if not tools:
+        return "codemode:unattributed"
+    return "codemode:" + (tools.pop() if len(tools) == 1 else "mixed")
+
+
+def retrieval_flags(msg):
+    # Codemode output can mix many calls. Count visible status signals once per
+    # result, not as tool failures or evidence about a particular nested call.
+    name = msg.get("toolName", "")
+    if name == "codemode":
+        calls = (msg.get("details") or {}).get("calls") or []
+        if not any(c.get("name", "").startswith("mcp__donsetch__") for c in calls):
+            return ()
+    elif not name.startswith("mcp__donsetch__"):
+        return ()
+    text = body(msg)
+    flags = {"web_results"}
+    decoder = json.JSONDecoder()
+    for fragment in text.split("[meta]")[1:]:
+        raw = fragment.lstrip()
+        if raw.startswith(r'{\"'):
+            raw = raw.replace(r'\"', '"')
+        try:
+            meta, _ = decoder.raw_decode(raw)
+        except (ValueError, RecursionError):
+            flags.add("web_incomplete_markers")
+            continue
+        if not isinstance(meta, dict):
+            continue
+        flags.add("web_status_visible")
+        if meta.get("ok") is False or meta.get("content_ok") is False:
+            flags.add("web_failure_markers")
+        if meta.get("degraded") is True:
+            flags.add("web_degraded_markers")
+    return flags
 
 
 def account(stats, data):
@@ -234,7 +328,10 @@ def metrics(counts):
                 usd_per_prompt=round(counts["usd"] / counts["prompts"], 6) if counts["prompts"] else None,
                 cache_pct=round(100 * counts["cacheRead"] / eligible, 1) if eligible else None,
                 **{k: counts[k] for k in ("input", "output", "cacheRead", "cacheWrite",
-                  "unpriced", "calls", "errors", "retries", "compactions", "prompts", "corrections")})
+                  "unpriced", "calls", "errors", "retries", "compactions", "prompts", "corrections",
+                  "wrappers", "wrapper_errors", "nested_calls", "nested_errors",
+                  "web_results", "web_status_visible",
+                  "web_failure_markers", "web_degraded_markers", "web_incomplete_markers")})
 
 
 class Report:
@@ -303,9 +400,9 @@ class Report:
                 if parent and not nested and at < created:
                     linked = False
                 first = False
-                if linked != (a.source == "linked"):
+                if a.source != "native" and linked != (a.source == "linked"):
                     if a.session:
-                        raise ValueError("session is in the other source; switch --source main/linked")
+                        raise ValueError("session is in the other source; switch --source main/linked/native")
                     return
             if parent and at < created:
                 continue
@@ -325,6 +422,17 @@ class Report:
                     self.seen.add(key)
                 self.ids.add(sid)
                 role = msg.get("role")
+                if a.report == "volume":
+                    if role == "toolResult":
+                        size = len(body(msg))
+                        volume = self.groups[volume_group(msg)]
+                        volume["results"] += 1
+                        volume["chars"] += size
+                        volume["max_chars"] = max(volume["max_chars"], size)
+                        if size >= 10_000:
+                            volume["large_results"] += 1
+                            volume["large_chars"] += size
+                    continue
                 if a.report == "compare":
                     group = "before" if at < a.at else "after"
                 elif a.by in ("model", "kind") and not data:
@@ -350,20 +458,26 @@ class Report:
                         if a.query.casefold() in text.casefold():
                             explicit = expanded and expanded[1] == a.skill
                             route = dict(time=at.isoformat(), session=sid, line=line,
-                                         explicit=bool(explicit), reads=0, failed=0)
+                                         explicit=bool(explicit), reads=0, failed=0, bash_candidates=0, bash_failed=0)
                             self.add_row(route)
                     counts["prompts"] += 1
                     if CORRECTION.match(text):
                         counts["corrections"] += 1
                 elif role == "assistant" and a.report in ("search", "show"):
                     text = body(msg)
+                if role == "toolResult":
+                    counts.update(retrieval_flags(msg))
                 names, failures = [], 0
-                for name, args, failed in operations(msg, pending):
+                for name, args, failed, nested in operations(msg, pending):
                     failures += int(failed)
                     if a.report == "show" and (not a.errors_only or failed):
                         names.append(name)
-                    counts["calls"] += 1
-                    counts["errors"] += int(failed)
+                    wrapper = name == "codemode" and not nested
+                    if nested:
+                        counts["nested_calls"] += 1
+                        counts["nested_errors"] += int(failed)
+                    counts["wrappers" if wrapper else "calls"] += 1
+                    counts["wrapper_errors" if wrapper else "errors"] += int(failed)
                     stats = self.tools[name]
                     stats["calls"] += 1
                     stats["errors"] += int(failed)
@@ -373,17 +487,17 @@ class Report:
                         if last and last[0] == signature:
                             stats["repeats"] += 1
                             stats["retries"] += int(last[1])
-                            counts["retries"] += int(last[1])
+                            counts["retries"] += int(last[1] and not wrapper)
                         previous[name] = (signature, failed)
                     else:
                         previous.pop(name, None)
-                    if name == "read" and isinstance(args, dict):
-                        target = Path(args.get("path", ""))
-                        if target.name == "SKILL.md" and target.parent.name:
-                            field = "failed" if failed else "reads"
-                            self.skills[target.parent.name][field] += 1
-                            if route is not None and target.parent.name == a.skill:
-                                route[field] += 1
+                    for skill in set(skill_names(name, args)):
+                        field = "failed" if failed else "reads"
+                        if name == "bash":
+                            field = "bash_failed" if failed else "bash_candidates"
+                        self.skills[skill][field] += 1
+                        if route is not None and skill == a.skill:
+                            route[field] += 1
                 self.excerpt(at, sid, line, role, text, ",".join(names), failures)
             except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
                 self.warnings["invalid_entries"] += 1
@@ -400,9 +514,14 @@ class Report:
             rows = [dict(group=k, **metrics(v)) for k, v in self.groups.items()]
             if a.report != "compare":
                 rows.sort(key=lambda r: r["group"] if a.by == "day" else r["usd"], reverse=True)
+        elif a.report == "volume":
+            fields = ("results", "chars", "max_chars", "large_results", "large_chars")
+            rows = [dict(name=k, **{field: v[field] for field in fields}) for k, v in self.groups.items()]
+            rows.sort(key=lambda r: r["chars"], reverse=True)
         elif a.report in ("tools", "skills"):
             is_tool = a.report == "tools"
-            fields = ("calls", "errors", "repeats", "retries") if is_tool else ("explicit", "reads", "failed")
+            fields = ("calls", "errors", "repeats", "retries") if is_tool else (
+                "explicit", "reads", "failed", "bash_candidates", "bash_failed")
             table = self.tools if is_tool else self.skills
             rows = [dict(name=k, **{field: v[field] for field in fields}) for k, v in table.items()]
             if a.errors_only:
@@ -410,8 +529,10 @@ class Report:
             if is_tool:
                 for row in rows:
                     row["error_pct"] = error_pct(row)
-            rank = "errors" if a.errors_only else "calls"
-            rows.sort(key=lambda r: r.get(rank, 0) + r.get("reads", 0) + r.get("explicit", 0), reverse=True)
+                rank = "errors" if a.errors_only else "calls"
+                rows.sort(key=lambda r: r[rank], reverse=True)
+            else:
+                rows.sort(key=lambda r: r["reads"] + r["bash_candidates"] + r["explicit"], reverse=True)
         else:
             rows = sorted(self.rows, key=lambda r: (r["time"], r["line"]), reverse=a.report != "show")
         return dict(since=a.since.isoformat(), until=a.until.isoformat(),

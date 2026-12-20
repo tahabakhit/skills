@@ -81,12 +81,12 @@ class Sessions(unittest.TestCase):
                          dict(name="read", args=json.dumps(read), status="ok"),
                          dict(name="bash", args="truncated...", status="error")]}))
         tools = self.run_cli("tools")["rows"]
-        self.assertEqual([r["name"] for r in tools], ["read", "bash"])
+        self.assertEqual([r["name"] for r in tools], ["read", "codemode", "bash"])
         self.assertEqual((tools[0]["calls"], tools[0]["errors"], tools[0]["retries"]), (2, 1, 1))
         errors = self.run_cli("show", "--session", "abc", "--errors-only")["rows"]
         self.assertEqual([row["tool"] for row in errors], ["read", "bash"])
         self.assertEqual(self.run_cli("skills")["rows"], [
-            dict(name="harness-audit", explicit=1, reads=1, failed=1)])
+            dict(name="harness-audit", explicit=1, reads=1, failed=1, bash_candidates=0, bash_failed=0)])
         self.assertNotIn("private", str(self.run_cli("prompts", "--text")))
 
     def test_routing_matches_only_the_prompt_before_a_load(self):
@@ -133,6 +133,69 @@ class Sessions(unittest.TestCase):
         self.run_cli("show", "--session", "abc", "--all-projects", fail=True)
         self.run_cli("show", fail=True)
         self.assertEqual(before, path.read_bytes())
+
+    def test_wrapper_and_retrieval_have_independent_denominators(self):
+        fetch = dict(name="mcp__donsetch__web_fetch", status="ok")
+        self.session(
+            message("toolResult", '[meta] {"ok":true,"degraded":true}\n{"ok":false}',
+                    toolName="codemode", details={"calls": [fetch, fetch]}),
+            message("toolResult", r'[meta] {\"content_ok\":false}', toolName="codemode",
+                    details={"calls": [fetch, dict(name="bash", status="error")]}),
+            message("toolResult", toolName="codemode", isError=True,
+                    details={"calls": [dict(name="bash", status="ok")]}),
+            message("toolResult", toolName="codemode"),
+            message("toolResult", '[meta] {"ok":false}', toolName="bash"))
+        row = self.run_cli("summary")["rows"][0]
+        self.assertEqual((row["wrappers"], row["wrapper_errors"]), (4, 1))
+        self.assertEqual((row["calls"], row["errors"]), (6, 1))
+        self.assertEqual((row["nested_calls"], row["nested_errors"]), (5, 1))
+        self.assertEqual((row["web_results"], row["web_status_visible"],
+                          row["web_failure_markers"], row["web_degraded_markers"]), (2, 2, 1, 1))
+        tools = {r["name"]: r for r in self.run_cli("tools")["rows"]}
+        self.assertEqual(tools["codemode"]["error_pct"], 25)
+        self.assertEqual(tools[fetch["name"]]["errors"], 0)
+
+    def test_skill_candidates_do_not_count_as_reads(self):
+        self.session(message("user", "review this"),
+                     message("assistant", [dict(type="toolCall", id="a", name="bash",
+                         arguments={"command": 'cat "$HOME/skills/review/SKILL.md"; echo done'})]),
+                     message("toolResult", toolName="bash", toolCallId="a"),
+                     message("toolResult", toolName="codemode", details={"calls": [
+                         dict(name="read", args={"path": ["review/SKILL.md", None,
+                              "other/SKILL.md", "README.md"]}, status="ok"),
+                         dict(name="bash", args={"command": "echo foo/SKILL.md"}, status="ok"),
+                         dict(name="bash", args={"command": "cat x > foo/SKILL.md"}, status="ok"),
+                         dict(name="bash", args={"command": "head -5 review/SKILL.md"}, status="error")]}))
+        report = self.run_cli("skills")
+        self.assertEqual(report["warnings"], {})
+        self.assertEqual([r["name"] for r in report["rows"]], ["review", "other"])
+        route = self.run_cli("routing", "review", "--skill", "review")["rows"][0]
+        self.assertEqual((route["reads"], route["bash_candidates"], route["bash_failed"]), (1, 1, 1))
+        self.assertEqual(self.run_cli("summary")["rows"][0]["calls"], 5)
+
+    def test_volume_counts_text_once_per_result(self):
+        self.session(message("toolResult", "x" * 9999, toolName="bash"),
+                     message("toolResult", [{"type": "text", "text": "y" * 10000},
+                                            {"type": "image", "data": "private"}],
+                             toolName="codemode", details={"calls": [{"name": "bash"}, {"name": "read"}]}),
+                     message("toolResult", "private", toolName="codemode",
+                             details={"calls": [{"name": "bash"}, {"name": "bash"}]}))
+        rows = self.run_cli("volume")["rows"]
+        self.assertEqual([(r["name"], r["chars"], r["large_results"]) for r in rows],
+                         [("codemode:mixed", 10000, 1), ("bash", 9999, 0), ("codemode:bash", 7, 0)])
+        self.assertNotIn("private", str(rows))
+
+    def test_native_profile_is_separate(self):
+        import os
+        runs = self.root / "agents/runs/job"
+        runs.mkdir(parents=True)
+        (self.root / "sessions").mkdir()
+        self.session(message("assistant", usage=USAGE)).rename(runs / "session.jsonl")
+        for source, count in [("main", 0), ("linked", 0), ("native", 1)]:
+            output = subprocess.check_output([sys.executable, str(CLI), "summary", "--json",
+                "--source", source, "--since", DAY], cwd=self.root,
+                env={"PI_CODING_AGENT_DIR": str(self.root), "PATH": os.environ["PATH"]})
+            self.assertEqual(json.loads(output)["sessions"], count)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,8 @@ match the task. No Pi extension, separate binary or profile change is needed.
 
 The [audit reports](../skills/harness-audit/references/skill-audit.md)
 use Python 3.11+ and its standard library. The existing Pi history script
-also works with Python 3.10. No reports are sent to a service. Local
+also works with Python 3.10. Use Python 3.14+ with `compression.zstd` for
+compressed Codex rollouts. No reports are sent to a service. Local
 history may contain sensitive data. Keep the project and time scope narrow.
 
 The skill focuses on read-only diagnosis. The former standalone tool's

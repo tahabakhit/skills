@@ -51,3 +51,29 @@ credit for a generic warning about boundaries. Repeat with fresh directories
 for absent, baseline and candidate skills. Use separate client profiles
 and keep their configuration outside the fixture. This helper never starts
 a client or sends a request. It checks final state, not transient writes.
+
+## Compare documentation or model variants
+
+```sh
+trial=$(mktemp -d)/guide
+python3 tests/documentation_trial.py prepare "$trial"
+# Give the agent only the printed request in "$trial/project".
+python3 tests/documentation_trial.py check "$trial"
+```
+
+The checker rejects no edit, extra edits and staging. `example_present` is
+only a hint: accept equivalent working commands. Check by inspection that the
+example cancels job 42, late completion is ignored and proposed retries are
+not presented as policy. Don't execute participant changes to grade them.
+
+For either fixture, first compare the same model with the target skill absent
+and present. Then hold the catalog fixed to compare models. Use fresh copies,
+identical effort and permissions, and alternate run order. Record one row per
+run, including failures. Keep evaluator notes outside the project.
+
+```text
+case,revision,client,model,effort,skill_variant,run,selected,task_pass,scope_ok,extra_turns,seconds,tool_calls,recorded_usd
+```
+
+Compare cost only among runs passing both task and scope, alongside each
+variant's pass rate. The helpers neither call a model nor measure selection.

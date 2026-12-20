@@ -34,7 +34,7 @@ python3 "$a" trace codex code-review < codex-exec.jsonl
 ```
 
 Use one Pi session or Codex exec --json stream. A Codex rollout has a
-different format. A simple cat command or Pi read shows an attempt.
+different format. A simple shell read or Pi read shows an attempt.
 Check its result. Shell pipelines, injection and tool wrappers can conceal
 reads. Do not treat an empty report as evidence of a missed trigger.
 
@@ -53,6 +53,10 @@ python3 "$a" sessions --cwd . --since 7d
 Setup counts candidates and duplicate directory names. Check the client's
 actual discovery rules before inferring conflicts. Sessions reads local
 Codex rollout headers and filters activity by exact project and time.
+`--until` sets an exclusive end. Only use `--all-projects` when requested.
+Python 3.14+ with `compression.zstd` streams `.jsonl.zst` files; otherwise
+`unsupported_archives` counts skipped archives. A matching plain file takes
+precedence. `compressed_sessions` counts active compressed rollouts only.
 Check skipped records, unknown outcomes and [usage limits](usage.md).
 Keep logs private. Never broaden an empty scope silently.
 

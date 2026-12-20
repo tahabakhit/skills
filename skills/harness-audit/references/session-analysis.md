@@ -21,6 +21,8 @@ directory. No model, server, index or Hindsight connection is needed.
 - Respect `--root DIR`, `PI_CODING_AGENT_SESSION_DIR`, profile
   `settings.json` sessionDir, or the default sessions directory below
   `PI_CODING_AGENT_DIR` (normally `~/.pi/agent`), in that order.
+  Exception: `--source native` reads `agents/runs` under the agent directory
+  or the exact worker directory supplied by `--root`, not sessionDir.
   Discovery scans headers; it does not follow links to parent files.
 
 ## Examples
@@ -32,12 +34,14 @@ requires room for both windows. Choose the command that answers the question.
 ```sh
 s="$HOME/.agents/skills/harness-audit/scripts/sessions.py"
 python3 "$s" summary
+python3 "$s" summary --source native
 python3 "$s" cost --by day --since 14d
 python3 "$s" cost --by project --all-projects --since 30d
 python3 "$s" cost --by model --model openai
 python3 "$s" cost --by kind
 python3 "$s" summary --by session --limit 5
 python3 "$s" tools --since 3d --errors-only
+python3 "$s" volume --since 7d
 python3 "$s" skills
 python3 "$s" routing "review" --skill code-review
 python3 "$s" corrections --since 14d --limit 5
@@ -59,18 +63,33 @@ python3 "$s" compare --at 3d
   Model grouping and `--model` report usage-bearing events only; tools
   and summaries without a model have their own bucket.
 - Default `main` counts parent-reported spend. Use `--source linked`
-  separately for child runs. **Do not sum them**: a parent's tool result
+  for linked runs and `--source native` for pi-agents workers separately.
+  **Do not sum sources**: a parent's tool result
   may already include the child. Records in subagent directories and
   parent-linked files without copied history are treated as children;
   a fork with older entries contributes only its new activity. This is
   heuristic; missing or ambiguous links can affect attribution. Reports
   follow recorded activity across branches, not one replayed leaf.
-- Tool counts use results, including nested codemode calls. A failed
-  wrapper can also count. Repeats compare successive known arguments
+- Summary `calls` and `errors` cover non-wrapper tools. `nested_calls` and
+  `nested_errors` are a subset. `wrappers` and `wrapper_errors` count all
+  Codemode executions separately. The tools table shows both levels;
+  don't add its Codemode row to the other rows to measure tool reliability.
+  Repeats compare successive known arguments
   for the same tool within a user turn; retries follow a failure.
   Truncated arguments and calls without results can hide repeats.
-- Skills count expanded commands and observed reads of SKILL.md, not
-  compliance. `routing` checks matching user prompts up to the next user
+- `volume` ranks saved top-level tool text by characters, not tokens or
+  billed input. It excludes images and counts each Codemode batch once,
+  using `codemode:mixed` for multiple tool names. Large means at least
+  10,000 characters. Inspect a sample before deciding output was wasteful.
+- `web_results` counts top-level results involving DonSeTch, not URLs.
+  `web_status_visible` means at least one `[meta]` object was parsed.
+  Failure (`ok` or `content_ok` false), degraded and incomplete markers
+  can overlap within a batch. Missing metadata is not a success. These
+  signals never change execution error counts.
+- Skills separate expanded commands, explicit file reads (including lists)
+  and Bash candidates (`cat`, `head`, `tail`, `bat`). A command can succeed
+  without reading a file or fail after reading it. No count proves compliance.
+  `routing` checks matching user prompts up to the next user
   entry. No read is a candidate, not a missed trigger: prior context,
   branching or incomplete logs may explain it. Compare some successful
   and negative cases with [instruction testing](instruction-testing.md).
