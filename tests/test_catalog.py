@@ -76,7 +76,7 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(positive and near and unrelated)
                 self.assertEqual(len({positive, near, unrelated}), 3)
-                if name == "code-architecture":
+                if name in {"code-architecture", "wizard"}:
                     self.assertEqual(positive, f"/skill:{name} {near}")
         self.assertCountEqual(names, [p.parent.name for p in SKILLS.glob("*/SKILL.md")])
 

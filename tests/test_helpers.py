@@ -60,20 +60,34 @@ class HelperTests(unittest.TestCase):
 
     def test_declined_secret_is_optional(self):
         template = (SKILLS / "wizard/template.sh").read_text()
-        script = template.split('run_wizard "$@"')[0] + """
-open_url() { :; }
+        script = template.split("# STAGES:", 1)[0] + """
+run_wizard() {
+  ask NAME "Name:"
+  write_env NAME "$NAME"
+  ENV_FILE=/dev/null ask_secret TOKEN "Token:"
+  if confirm "Save to CI?"; then set_secret TOKEN "$TOKEN"; fi
+  finish
+}
 gh() { touch called; return 1; }
 run_wizard <<'INPUT'
-
-pk_test_dummy
-sk_test_dummy
+demo
+dummy_token
 no
 INPUT
 """
         result = self.command("bash", script=script)
         self.assertFalse((self.root / "called").exists())
         self.assertNotIn("still to do", result.stdout)
-        self.assertTrue((self.root / ".env").exists())
+        self.assertEqual((self.root / ".env").read_text(), "NAME='demo'\n")
+        self.assertNotIn("dummy_token", result.stdout + result.stderr)
+
+    def test_wizard_example(self):
+        for reply in ("yes", "no"):
+            result = self.command("bash", SKILLS / "wizard/template.sh", check=False,
+                                  script=f"\n{reply}\n")
+            self.assertEqual(result.returncode, 0 if reply == "yes" else 1)
+            self.assertEqual("Setup complete" in result.stdout, reply == "yes")
+            self.assertFalse((self.root / ".env").exists())
 
     def test_wizard_upsert(self):
         library = (SKILLS / "wizard/template.sh").read_text().split("# STAGES:", 1)[0]

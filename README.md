@@ -9,14 +9,14 @@ and any scripts or references it needs. You can install one without the rest.
 | Area | Skill | Invocation | Use it to |
 | --- | --- | --- | --- |
 | Planning | [brainstorm](skills/brainstorm/SKILL.md) | User intent | Explore alternatives or stress-test a plan together |
-| Planning | [domain](skills/domain/SKILL.md) | Automatic | Clarify terms, ownership and rules or record decisions |
+| Planning | [domain](skills/domain/SKILL.md) | Automatic | Clarify business terms and domain rules or record decisions |
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims against primary sources and cite version-specific evidence |
 | Engineering | [scaffold](skills/scaffold/SKILL.md) | Automatic | Bootstrap a project with a repeatable check |
 | Engineering | [code-design](skills/code-design/SKILL.md) | Automatic | Compare interfaces and test a specific module through its callers |
 | Engineering | [code-architecture](skills/code-architecture/SKILL.md) | Command-only | Rank structural improvements across a codebase or subsystem |
 | Engineering | [code-review](skills/code-review/SKILL.md) | User intent | Review a patch for regressions without editing it |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
-| Automation | [wizard](skills/wizard/SKILL.md) | User intent | Generate an interactive Bash walkthrough for manual steps |
+| Automation | [wizard](skills/wizard/SKILL.md) | Command-only | Generate an interactive Bash walkthrough for manual steps |
 | Environment | [linux](skills/linux/SKILL.md) | Automatic | Troubleshoot Linux systems and build packages |
 | Environment | [macos](skills/macos/SKILL.md) | Automatic | Diagnose and administer macOS systems |
 | Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |

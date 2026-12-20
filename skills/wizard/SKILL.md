@@ -1,6 +1,7 @@
 ---
 name: wizard
-description: Generate an interactive Bash walkthrough for manual setup, provisioning or migration on request. Skip direct setup, unattended automation and prose checklists.
+description: On explicit invocation, generate an interactive Bash walkthrough for manual setup, provisioning or migration.
+disable-model-invocation: true
 ---
 
 # Build a guided Bash script
@@ -40,6 +41,7 @@ one task together. Use `open_url` before asking for a dashboard value,
 - Guard irreversible actions with `confirm` and make refusal skip or stop
   the action. On a rerun, check whether a completed migration can be repeated.
 
+For macOS system Bash, avoid Bash 4+ features in stages.
 Run `bash -n`, use ShellCheck when available and make the script executable.
 Trace each input to its destinations and check the refusal and retry paths.
 Leave browser interaction and live writes to the person running the script.

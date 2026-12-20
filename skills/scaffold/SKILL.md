@@ -25,10 +25,10 @@ For a library, import it as a consumer would. Use the same check in CI
 when CI is requested.
 
 Document prerequisites, setup, first run, expected result and check command.
-Rehearse those instructions in a clean copy with only intended files and
-no inherited project dependencies, ignored config or credentials. If a
-placeholder could pass, break the promised result in that copy, verify the
-specific failure, restore it and rerun.
+For a local prototype, run the check in place. For a distributable starter
+or when setup depends on local state, rehearse in a clean copy without
+inherited dependencies, ignored config or credentials. If the check could
+pass with placeholder output, strengthen its assertion.
 
 Report the location, verified commands and any missing verification.
 Leave license, hosting and visibility choices to the user. Before an

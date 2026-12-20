@@ -140,7 +140,7 @@ ask_secret() {
 write_env() {
   local key="$1" value="$2" tmp sq="'\\''"
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
-  tmp=$(mktemp)
+  tmp=$(mktemp "${TMPDIR:-/tmp}/wizard.XXXXXXXX")
   # grep returns 1 when replacing the only key. A read error must abort.
   if ! (grep -vE "^${key}=" "$ENV_FILE" || [[ $? == 1 ]]) > "$tmp"; then
     rm -f "$tmp"
@@ -186,9 +186,10 @@ set_var() {
 finish() {
   _clear
   printf '\n%s%s  ✓ Setup complete%s\n' "$BOLD" "$GREEN" "$RESET"
-  (( ${#WRITTEN_ENV[@]} ))    && note "wrote ${#WRITTEN_ENV[@]} value(s) to $ENV_FILE: ${WRITTEN_ENV[*]}"
-  (( ${#WRITTEN_SECRET[@]} )) && note "set ${#WRITTEN_SECRET[@]} GitHub secret(s): ${WRITTEN_SECRET[*]}"
-  if (( ${#SKIPPED[@]} )); then
+  # Older Bash treats empty arrays as unset under nounset.
+  [[ -n ${WRITTEN_ENV[0]-} ]]    && note "wrote ${#WRITTEN_ENV[@]} value(s) to $ENV_FILE: ${WRITTEN_ENV[*]}"
+  [[ -n ${WRITTEN_SECRET[0]-} ]] && note "set ${#WRITTEN_SECRET[@]} GitHub secret(s): ${WRITTEN_SECRET[*]}"
+  if [[ -n ${SKIPPED[0]-} ]]; then
     printf '\n'; warn "still to do by hand:"
     for s in "${SKIPPED[@]}"; do note "  - $s"; done
   fi
@@ -203,31 +204,12 @@ finish() {
 # ──────────────────────────────────────────────────────────────────────────
 
 run_wizard() {
-
-TOTAL_STAGES=1
-
-banner "Stripe setup"
-
-# ── Example stage: replace with your real steps ───────────────────────────
-stage "Stripe: API keys"
-say "We'll grab your Stripe test keys and store them for local dev + CI."
-open_url "https://dashboard.stripe.com/test/apikeys"
-step "On the API keys page, copy the Publishable key (starts pk_test_)."
-ask STRIPE_PUBLISHABLE_KEY "Paste the publishable key:"
-step "Click 'Reveal test key' on the Secret key row, then copy it."
-ask_secret STRIPE_SECRET_KEY "Paste the secret key:"
-if [[ -z "$STRIPE_PUBLISHABLE_KEY" || -z "$STRIPE_SECRET_KEY" ]]; then
-  warn "Both keys are required. Nothing was saved."
-  return 1
-fi
-write_env STRIPE_PUBLISHABLE_KEY "$STRIPE_PUBLISHABLE_KEY"
-write_env STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
-if confirm "Set STRIPE_SECRET_KEY in the current GitHub repository?"; then
-  set_secret STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
-fi
-# ──────────────────────────────────────────────────────────────────────────
-
-finish
+  TOTAL_STAGES=1
+  banner "Setup"
+  stage "Check access"
+  step "Sign in and verify the selected account."
+  confirm "Is the correct account selected?" || return 1
+  finish
 }
 
 run_wizard "$@"; exit

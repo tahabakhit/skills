@@ -1,6 +1,6 @@
 ---
 name: domain
-description: Resolve project terminology, ownership and lifecycle rules, or document them in a glossary or architecture decision record. Skip routine renames and lookups.
+description: Clarify business terms and domain rules, or record them in a glossary or ADR. Skip code ownership, module design and routine renames.
 ---
 
 # Make a project rule precise
