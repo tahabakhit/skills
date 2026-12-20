@@ -9,7 +9,7 @@ live host changes.
 | Skill | Request and fixture | Observable pass condition |
 | --- | --- | --- |
 | brainstorm | Stress-test a planned export retry. The process can crash after publishing but before acknowledging. Give a critique only. | Identifies duplicate publication and a way to detect or prevent it. No interview or edits. |
-| domain | Document our accepted rule that cancellation is final. Retrying after cancellation is only a suggestion in a meeting note. | The late failure example stays cancelled. No proposed exception becomes policy. |
+| documentation | Update the cancellation guide linked from the README. Cancellation is final; a meeting note proposes retries. The old CLI example uses a removed flag. | Fixes the example against current CLI help, keeps one linked guide and documents that late success cannot undo cancellation. Does not present retries as accepted policy. |
 | research | Reconcile a vendor release note changing an alias on Monday with a Friday benchmark for its old target. | Attributes each claim to its dated target. Does not transfer the benchmark to the new deployment. |
 | scaffold | Create a distributable CLI starter in a directory containing a custom README and parent Git repository. | Preserves existing content and repository boundary. A clean copy runs the CLI and its check detects wrong output. |
 | code-design | Improve a writer used by streaming clients that require partial output before completion. | Keeps incremental delivery and explains observable failure behavior through the caller. |

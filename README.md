@@ -9,7 +9,7 @@ and any scripts or references it needs. You can install one without the rest.
 | Area | Skill | Invocation | Use it to |
 | --- | --- | --- | --- |
 | Planning | [brainstorm](skills/brainstorm/SKILL.md) | User intent | Explore alternatives or stress-test a plan together |
-| Planning | [domain](skills/domain/SKILL.md) | Automatic | Clarify business terms and domain rules or record decisions |
+| Knowledge | [documentation](skills/documentation/SKILL.md) | Automatic | Write and maintain READMEs, guides, architecture docs, glossaries and ADRs |
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims against primary sources and cite version-specific evidence |
 | Engineering | [scaffold](skills/scaffold/SKILL.md) | Automatic | Bootstrap a project with a repeatable check |
 | Engineering | [code-design](skills/code-design/SKILL.md) | Automatic | Compare interfaces and test a specific module through its callers |
@@ -29,8 +29,8 @@ their descriptions guide selection. **Command-only** skills are hidden from
 Pi's automatic selection and require `/skill:name`.
 
 These are independent tools, not a pipeline. For example, use
-`code-architecture` to find where retry policy is duplicated, `domain` to
-decide what counts as a retry, or `code-design` to choose the writer's
+`code-architecture` to find where retry policy is duplicated, `documentation` to
+record the agreed retry policy, or `code-design` to choose the writer's
 interface. None of these starts a review or edits code by default.
 
 ## What belongs here
@@ -81,7 +81,8 @@ The former `harness` skill is split into `harness-design` and `harness-audit`.
 Remove the old copy after installing the replacements. See the [migration guide](docs/audit.md).
 
 When upgrading, replace `grill` with `brainstorm` (which still recognizes
-“grill me”) and install `domain` separately for terminology and decisions.
+“grill me”). Install `documentation` in place of `domain` for project docs,
+including terminology and decisions. Remove the old copy after upgrading.
 If you tried the preview names `design` or `architecture`, replace those
 copies with `code-design` and `code-architecture`.
 

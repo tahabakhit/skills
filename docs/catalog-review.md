@@ -29,7 +29,7 @@ A workflow can remain valuable because it expresses a user preference.
 | Skill | Failure to prevent | Change |
 | --- | --- | --- |
 | brainstorm | A critique becomes an unsolicited interview, or one yes settles multiple choices | Stop at the critique when sufficient and track unresolved decisions separately. |
-| domain | A wording question expands into lifecycle modeling or a suggestion becomes an ADR | Scale analysis to the dispute and preserve decision status. |
+| documentation | A quickstart duplicates a stale guide or a suggestion becomes policy | Update the authoritative page, verify examples and preserve decision status. |
 | code-architecture | A bulk rename looks like architectural coupling | Check competing explanations for co-changes and honor already requested follow-up. |
 | code-design | A second design is invented despite a hard compatibility requirement | Compare viable alternatives on the same failure and identify the constrained caller. |
 | code-review | A local edit contaminates a branch review or an empty diff hides a requested file | Choose the evidence source before running the working-tree helper. |
