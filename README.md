@@ -22,6 +22,7 @@ and any scripts or references it needs. You can install one without the rest.
 | Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
 | Agents | [harness-design](skills/harness-design/SKILL.md) | Automatic | Design agent tools, extensions, instructions and prompt caching |
 | Agents | [harness-audit](skills/harness-audit/SKILL.md) | Automatic | Diagnose agent setups, Pi and Codex sessions, tool usage and skill behavior |
+| Agents | [harness-write](skills/harness-write/SKILL.md) | Automatic | Write and test skills, AGENTS.md files and other documents that agents read |
 
 **Automatic** skills can apply when the task needs them. **User intent**
 skills wait for a request in plain language. Both are visible to the model;
@@ -63,6 +64,7 @@ supports it. Pi uses `/skill:name`, not `/name`:
 ```text
 /skill:harness-design Design a retry-safe tool for publishing exports.
 /skill:harness-audit Which tools failed most in this project over the last 7 days?
+/skill:harness-write Tighten this AGENTS.md so the agent stops skipping the test step.
 /skill:code-architecture Trace retry handling across the CLI and scheduler.
 /skill:scaffold Create a local Python CLI project with pytest.
 /skill:code-review --staged
@@ -73,6 +75,9 @@ supports it. Pi uses `/skill:name`, not `/name`:
 locally with Python 3.10+ and no dependencies. To try it from a checkout,
 run `python3 skills/harness-audit/scripts/sessions.py --help`. Run its isolated
 tests with `python3 tests/test_sessions.py`.
+
+The `harness-write` trial runner needs POSIX `sh`, `jq` and `perl`. Check its
+adapters offline with `sh skills/harness-write/scripts/selftest`.
 
 The bundled setup, trace and native Codex reports use Python 3.11+ without
 third-party dependencies. Run `python3 skills/harness-audit/scripts/audit.py --help`.

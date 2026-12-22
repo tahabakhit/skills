@@ -1,0 +1,34 @@
+#!/bin/sh
+# Offline checks, no model calls: each adapter filter against recorded events,
+# and the driver against a stand-in agent. Run it after a harness upgrade or
+# an adapter edit. A failing adapter check means the harness changed its events.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+fail=0
+check() { # check DESCRIPTION COMMAND...
+  d=$1; shift
+  if "$@"; then echo "ok   $d"; else echo "FAIL $d"; fail=1; fi
+}
+misses() { ! "$@"; }
+
+for fx in "$here"/fixtures/*.jsonl; do
+  h=$(basename "$fx" .jsonl); ad=$here/adapters/$h.sh
+  check "$h: hit when the skill is reached" sh "$ad" hit "$fx" x zebra-ledger
+  check "$h: miss for another skill" misses sh "$ad" hit "$fx" x other-skill
+  check "$h: miss for a name that only ends the same" misses sh "$ad" hit "$fx" x ledger
+done
+[ -f "$here/fixtures/codex.jsonl" ] || echo "skip codex: no recorded events, adapter untested"
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/zebra-ledger"
+printf -- '---\nname: zebra-ledger\ndescription: x\n---\nbody\n' >"$tmp/zebra-ledger/SKILL.md"
+printf '%s\n' '{"id":"on","expect":"hit","query":"12 zebras, 3 sick"}' \
+  '{"id":"off","expect":"miss","query":"what is 2+2"}' >"$tmp/q.jsonl"
+export CANARY_CMD="$here/fixtures/fake-agent"
+res=$(sh "$here/run-trial" -n 2 -j 2 -t 20 -o "$tmp/o1" canary "$tmp/zebra-ledger" "$tmp/q.jsonl")
+check "driver: both cases pass with the skill" sh -c \
+  'echo "$1" | grep -q "^on.*pass" && echo "$1" | grep -q "^off.*pass"' _ "$res"
+res=$(sh "$here/run-trial" -n 2 -j 2 -t 20 -s zebra-ledger -o "$tmp/o2" canary none "$tmp/q.jsonl")
+check "driver: the hit case fails without the skill" sh -c \
+  'echo "$1" | grep -q "^on.*FAIL"' _ "$res"
+exit $fail

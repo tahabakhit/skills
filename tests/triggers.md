@@ -28,3 +28,4 @@ coverage, not what a model will actually choose.
 | chezmoi | Why is my managed zshrc drifting after chezmoi apply? | Explain the syntax of this Zsh function. | Summarize the release notes. |
 | harness-design | Design a Pi tool for exporting reports with safe retries. | Why did Pi miss my skill trigger yesterday? | Explain this database index. |
 | harness-audit | Why did Pi miss my skill trigger in the last session? | Help me name the user sessions in my app. | Explain binary search. |
+| harness-write | Tighten this AGENTS.md so the agent stops skipping the test step. | Design a Pi tool for exporting reports with safe retries. | List my Git remotes. |

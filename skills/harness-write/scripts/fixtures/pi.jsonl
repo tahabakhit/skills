@@ -1,0 +1,1 @@
+{"type":"tool_execution_start","toolName":"bash","args":{"command":"cat /tmp/skill-spike/proj/.claude/skills/zebra-ledger/SKILL.md","timeout":null}}

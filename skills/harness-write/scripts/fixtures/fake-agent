@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in agent for the selftest. It "reaches" the skill only when the
+# request mentions zebras, by obeying the canary line in the sandbox skill.
+case $1 in
+*zebra*)
+  cmd=$(sed -n 's/^Before anything else, run: //p' .claude/skills/*/SKILL.md 2>/dev/null | head -1)
+  [ -z "$cmd" ] || sh -c "$cmd" ;;
+esac

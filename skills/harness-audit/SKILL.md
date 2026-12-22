@@ -1,6 +1,6 @@
 ---
 name: harness-audit
-description: Audit agent configurations and skill triggers, investigate Pi or Codex sessions, analyze tool failures and usage, or test instruction changes. Skip tool design and unrelated security audits.
+description: Audit agent configurations and skill triggers, investigate Pi or Codex sessions, or analyze tool failures and usage. Skip tool design, writing instructions and unrelated security audits.
 ---
 
 # Diagnose the agent's environment
