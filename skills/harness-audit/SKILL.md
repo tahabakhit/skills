@@ -15,6 +15,7 @@ and a successful tool call can still produce the wrong result.
 | Why is a tool missing, duplicated or taking startup context? | [Setup audit](references/setup-audit.md) |
 | Why did this run loop, drift or stop early? | [Session diagnostics](references/session-diagnostics.md) |
 | What happened across sessions, tools, costs or past prompts? | [Session analysis](references/session-analysis.md) |
+| Did tool feedback cause rereads, retries or wasted time? | [Follow the next decision](references/trajectories.md) |
 | Did a skill trigger appropriately and help the task? | [Skill audit](references/skill-audit.md) |
 | How can we compare instruction changes under controlled conditions? | [Instruction testing](references/instruction-testing.md) |
 | Does a release apply here, can we remove a workaround or did rollout help? | [Maintenance](references/maintenance.md) |

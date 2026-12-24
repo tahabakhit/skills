@@ -25,6 +25,9 @@
    pattern to a specific decision and check a counterexample before
    recommending a change. Keep raw records private.
 
+For repeated reads, recovery and timeouts, [trace the next decision](trajectories.md).
+The counts in a tool report alone cannot identify wasted work.
+
 ## Optional reports for known formats
 
 For matching Codex records see [native reports](skill-audit.md#native-reports).

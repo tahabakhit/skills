@@ -14,6 +14,7 @@ a new interface.
 | --- | --- |
 | Should this be a tool, command, skill or extension? | [Tool design](references/tools/design.md) |
 | How should arguments, defaults and recovery work? | [Tool contracts](references/tools/contracts.md) |
+| What should edits, long output and timed-out jobs return? | [Execution feedback](references/tools/execution.md) |
 | How should a Pi extension register and manage state? | [Pi lifecycle](references/tools/pi.md) |
 | What belongs in context, memory or a checkpoint across models? | [Context and adaptation](references/context.md) |
 | When should workers delegate, recover or stop? | [Orchestration](references/orchestration.md) |
