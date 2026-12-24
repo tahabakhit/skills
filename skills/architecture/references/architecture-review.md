@@ -1,9 +1,3 @@
----
-name: code-architecture
-description: On explicit invocation, rank structural improvements across a codebase or subsystem using evidence from callers, failures and change history. Read-only.
-disable-model-invocation: true
----
-
 # Find structural changes worth making
 
 Scope the survey to the requested pain point. If none is given, sample
@@ -33,8 +27,3 @@ impact, likely recurrence and migration risk. For each, connect a path and
 concrete failure or change to the proposed owner, the callers that benefit,
 the migration hazard and a test that protects the move. Label uncertainty.
 An empty ranking is valid when the evidence is weak.
-
-Keep the survey read-only. Provide a standalone local HTML comparison with
-inline styles and diagrams and no remote assets only when requested.
-Otherwise report in chat. Leave detailed interface design and implementation
-to separately requested work.

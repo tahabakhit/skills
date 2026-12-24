@@ -18,8 +18,7 @@ coverage, not what a model will actually choose.
 | documentation | Update the retry guide and record our accepted decision in an ADR. | Brainstorm retry policies without writing anything down. | Count the Markdown files. |
 | research | Verify whether Python 3.11 and 3.12 both support the autocommit parameter in sqlite3.connect. Cite the release evidence. | Find the retry default in our local configuration. | Count the tracked files. |
 | scaffold | Start a new CLI in an empty directory with a working smoke test. | Add a subcommand to the existing CLI. | Explain this error message. |
-| code-design | Compare two writer interfaces for atomic exports and failure handling. | Compare two visual layouts for the export dialog. | List my Git remotes. |
-| code-architecture | /skill:code-architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |
+| architecture | /skill:architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |
 | code-review | Review this diff for regressions. | Fix the regression in this diff. | Where is the license? |
 | simplify | Clean up the changed lines without changing behavior. | Review these changes without editing. | Explain semantic versioning. |
 | wizard | /skill:wizard Write an interactive Bash script that guides me through manual dashboard setup. | Write an interactive Bash script that guides me through manual dashboard setup. | Explain the project name. |

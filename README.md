@@ -12,8 +12,7 @@ and any scripts or references it needs. You can install one without the rest.
 | Knowledge | [documentation](skills/documentation/SKILL.md) | Automatic | Write and maintain READMEs, guides, architecture docs, glossaries and ADRs |
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims against primary sources and cite version-specific evidence |
 | Engineering | [scaffold](skills/scaffold/SKILL.md) | Automatic | Bootstrap a project with a repeatable check |
-| Engineering | [code-design](skills/code-design/SKILL.md) | Automatic | Compare interfaces and test a specific module through its callers |
-| Engineering | [code-architecture](skills/code-architecture/SKILL.md) | Command-only | Rank structural improvements across a codebase or subsystem |
+| Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
 | Engineering | [code-review](skills/code-review/SKILL.md) | User intent | Review a patch for regressions without editing it |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
 | Automation | [wizard](skills/wizard/SKILL.md) | Command-only | Generate an interactive Bash walkthrough for manual steps |
@@ -32,9 +31,8 @@ their descriptions guide selection. **Command-only** skills are hidden from
 Pi's automatic selection and require `/skill:name`.
 
 These are independent tools, not a pipeline. For example, use
-`code-architecture` to find where retry policy is duplicated, `documentation` to
-record the agreed retry policy, or `code-design` to choose the writer's
-interface. None of these starts a review or edits code by default.
+`architecture` to locate conflicting retry rules or compare writer interfaces.
+Use `documentation` to record the agreed policy.
 
 ## What belongs here
 
@@ -69,7 +67,7 @@ supports it. Pi uses `/skill:name`, not `/name`:
 /skill:harness-design Design a retry-safe tool for publishing exports.
 /skill:harness-audit Which tools failed most in this project over the last 7 days?
 /skill:harness-write Tighten this AGENTS.md so the agent stops skipping the test step.
-/skill:code-architecture Trace retry handling across the CLI and scheduler.
+/skill:architecture Trace retry handling across the CLI and scheduler.
 /skill:scaffold Create a local Python CLI project with pytest.
 /skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
@@ -98,8 +96,10 @@ For the former `harness` skill, see the [migration guide](docs/audit.md).
 When upgrading, replace `grill` with `brainstorm` (which still recognizes
 “grill me”). Install `documentation` in place of `domain` for project docs,
 including terminology and decisions. Remove the old copy after upgrading.
-If you tried the preview names `design` or `architecture`, replace those
-copies with `code-design` and `code-architecture`.
+Install `architecture` in place of `code-design` and `code-architecture`.
+Remove superseded copies, including the old `design` preview, and refresh
+any earlier `architecture` preview. Interface design now requires explicit
+invocation too.
 
 The two diff helpers require Git and a POSIX shell. By default they compare
 tracked files with HEAD. Use `--staged` for the index or `--ref=REV` for a

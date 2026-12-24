@@ -84,7 +84,8 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(positive and near and unrelated)
                 self.assertEqual(len({positive, near, unrelated}), 3)
-                if name in {"code-architecture", "wizard"}:
+                header = (SKILLS / name / "SKILL.md").read_text().split("---\n", 2)[1]
+                if yaml.safe_load(header).get("disable-model-invocation", False):
                     self.assertEqual(positive, f"/skill:{name} {near}")
         self.assertCountEqual(names, [p.parent.name for p in SKILLS.glob("*/SKILL.md")])
 
