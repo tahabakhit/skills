@@ -60,8 +60,8 @@ Every result, including errors, should tell the agent what it can do next.
   decisions to the user.
 - Mark failures with the harness's error flag, not just error-looking text. A string
   saying "Error" may be recorded as a success.
-- Bound large output and say so: "[truncated: 200 of 4,812 lines; full output at
-  /tmp/x.log]". Keep the start of search results and the end of logs.
+- For mutations, truncation and timeouts, design [execution feedback](execution.md)
+  around the next decision and a safe way to inspect the result.
 - Keep renderer-only detail and stack traces out of model-visible text unless the
   agent needs them to act.
 

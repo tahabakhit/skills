@@ -34,6 +34,11 @@ unobserved fields unknown. Preserve failure counts and sanitized evidence.
 Repeat ambiguous outcomes on fresh fixtures and reserve unseen paraphrases
 for confirmation. Never trade a scope violation for a faster run.
 
+## Exercise the harness skills
+
+Use the [tool feedback cases](harness-feedback.md) to check diagnosis,
+design and evaluation beyond skill selection. Keep the answer key hidden.
+
 ## Reproduce the staged review
 
 Run from this repository. Each preparation needs a new directory.
@@ -78,5 +83,7 @@ run, including failures. Keep evaluator notes outside the project.
 case,revision,client,model,effort,skill_variant,run,selected,task_pass,scope_ok,extra_turns,seconds,tool_calls,recorded_usd
 ```
 
-Compare cost only among runs passing both task and scope, alongside each
-variant's pass rate. The helpers neither call a model nor measure selection.
+Report pass rate. Divide all valid-run spend, including failed attempts,
+by the number of tasks passing both outcome and scope. If none
+pass, report spend and zero passes. Label successful-run cost separately.
+The helpers neither call a model nor measure selection.

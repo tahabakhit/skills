@@ -17,10 +17,27 @@
    exhaustion. Keep raw traces outside shared records. The routing runner
    does not provision these environments or grade artifacts.
 
+## Check the grader first
+
+Keep the reference answer and verifier outside the agent's writable area.
+Grade the resulting artifact or independent state snapshot in isolation.
+Treat submitted code as untrusted. Run a known good result and a plausible
+bad one through the same verifier. If both pass, repair the test before
+spending the trial budget. A broken verifier is not a model failure.
+
+Only score the path when it matters. Require approval before publication,
+allow independent reads in either order and forbid writes during review.
+Check the target and effect, not just tool names. An alternative valid
+implementation need not match a reference transcript. Missing telemetry
+cannot establish compliance with a required path constraint.
+
 ## Checks to reuse
 
 - Tool: simulate timeout after a write. Verify exactly one effect on retry,
   meaningful failure state and correct neighboring-tool selection.
+- Tool feedback: compare acknowledgment against a bounded diff on the
+  same edits. Count follow-up reads, but require correct final contents
+  and preservation of unrelated changes in both arms.
 - Context: plant a constraint, compact and resume. Verify the next action
   respects it and does not revive an obsolete instruction.
 - Delegation: cancel a worker mid-task. Verify no orphan work, no duplicate
@@ -28,6 +45,21 @@
 - Provider: replay a sanitized streaming fixture with a partial tool call.
   Check completion, final arguments and usage once, then compare live only
   with authorization. Replay alone proves parser compatibility, not behavior.
+
+## Compare like attempts
+
+Declare whether the task gets one attempt, must succeed every time or
+can use up to a fixed number of attempts with an independent success check.
+Report first-try success separately from success within that budget.
+Pair results by task; ten repetitions of one task are not ten distinct tasks.
+
+For cost per successful task, divide valid-run spend under the declared policy,
+including failed attempts, by tasks passing both outcome and scope.
+Decide exclusions before running:
+a tool timeout under test counts as a failure, not a discarded run.
+Report invalid-run overhead separately. With no passes report spend and
+zero passes, not a zero unit cost. If prices or worker accounting are
+incomplete, report coverage instead of a total.
 
 ## Decide
 
