@@ -9,7 +9,7 @@ it, and which layer should change. The final bad output is usually a downstream 
   without the user's say-so.
 - Ask the user, if unclear, what should have happened and where they first noticed it
   going wrong. Diagnose against their expectation, not a generic quality bar.
-- For a requested Pi history search or bounded comparison, use
+- For a requested history search or bounded comparison, use
   [session analysis](session-analysis.md) to locate candidate sessions first.
 - If you need to find the session, use the workspace's memory-recall guide when
   available. Otherwise ask for the session ID or transcript path and inspect that

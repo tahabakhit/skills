@@ -6,10 +6,11 @@
 #
 # HARNESS is claude, pi, codex or canary. QUERIES.jsonl holds one JSON object
 # per line: {"id":"near-miss-1","expect":"hit|miss","query":"..."}.
-# Each run gets a fresh sandbox with a copy of the skill, so no run sees
-# another run or your own configuration. Pass "none" as SKILL_DIR for the
+# Each run gets a fresh sandbox with a copy of the skill, not an OS
+# sandbox. Profiles and credentials may still be visible. Pass "none" as SKILL_DIR for the
 # no-skill arm (add -s NAME). Raw transcripts stay in DIR for diagnosis.
 set -eu
+umask 077
 here=$(cd "$(dirname "$0")" && pwd)
 
 if [ "${1:-}" = one ]; then # internal: run one job file
@@ -27,8 +28,8 @@ if [ "${1:-}" = one ]; then # internal: run one job file
   st=0
   perl -e 'alarm shift; exec @ARGV' "$TIMEOUT" sh "$ad" run "$sb" "$query" \
     >"$out.jsonl" 2>"$out.err" || st=$?
-  if sh "$ad" hit "$out.jsonl" "$sb" "$NAME"; then got=hit
-  elif [ "$st" -ne 0 ]; then got=error
+  if [ "$st" -ne 0 ]; then got=error
+  elif sh "$ad" hit "$out.jsonl" "$sb" "$NAME"; then got=hit
   else got=miss; fi
   jq -n -c --arg id "$id" --argjson run "$run" --arg expect "$expect" \
     --arg got "$got" --argjson status "$st" \
@@ -48,17 +49,32 @@ done
 shift $((OPTIND - 1))
 [ $# -eq 3 ] || { sed -n '2,12p' "$0"; exit 2; }
 HARNESS=$1 SKILL_DIR=$2 QUERIES=$3
+for n in "$RUNS" "$JOBS" "$TIMEOUT"; do
+  case $n in ''|*[!0-9]*|0*) echo "expected positive integer: $n" >&2; exit 2 ;; esac
+done
+case $HARNESS in
+  ''|*[!a-zA-Z0-9_-]*) echo "invalid harness name: $HARNESS" >&2; exit 2 ;;
+esac
 [ -f "$here/adapters/$HARNESS.sh" ] || { echo "no adapter: $HARNESS" >&2; exit 2; }
 if [ "$SKILL_DIR" != none ]; then
   SKILL_DIR=$(cd "$SKILL_DIR" && pwd)
   [ -n "$NAME" ] || NAME=$(sed -n 's/^name: *//p' "$SKILL_DIR/SKILL.md" | head -1)
 fi
 [ -n "$NAME" ] || { echo "pass -s NAME with none" >&2; exit 2; }
+case $NAME in *[!a-zA-Z0-9_-]*) echo "invalid skill name" >&2; exit 2 ;; esac
+jq -es '
+  length > 0 and
+  all(.[]; (.id | type == "string" and test("^[a-zA-Z0-9_-]+\\z")) and
+    (.expect == "hit" or .expect == "miss") and
+    (.query | type == "string" and length > 0)) and
+  (map(.id | ascii_downcase) | unique | length) == length
+' "$QUERIES" >/dev/null || { echo "invalid cases or duplicate ids (case-insensitive)" >&2; exit 2; }
 [ -n "$OUT" ] || OUT=$(mktemp -d "${TMPDIR:-/tmp}/trial-out.XXXXXX")
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 export HARNESS SKILL_DIR NAME MODEL OUT TIMEOUT
 
-jobs=$OUT/jobs; mkdir -p "$jobs"; rm -f "$jobs"/* "$OUT"/*.result
+[ -z "$(ls -A "$OUT")" ] || { echo "use an empty output directory" >&2; exit 2; }
+jobs=$OUT/jobs; mkdir "$jobs"
 i=0
 jq -c --argjson n "$RUNS" 'range(1; $n + 1) as $r | . + {run: $r}' "$QUERIES" |
   while IFS= read -r line; do
@@ -67,7 +83,7 @@ jq -c --argjson n "$RUNS" 'range(1; $n + 1) as $r | . + {run: $r}' "$QUERIES" |
 printf '%s\0' "$jobs"/*.json | xargs -0 -n1 -P "$JOBS" "$0" one
 
 cat "$OUT"/*.result | jq -s -r --arg h "$HARNESS" --arg s "$NAME" '
-  def verdict: if .errors == .runs then "ERROR"
+  def verdict: if .errors > 0 then "ERROR"
     elif (.expect == "hit" and .hits * 2 > .runs)
       or (.expect == "miss" and .hits * 2 <= .runs) then "pass" else "FAIL" end;
   "harness=\($h) skill=\($s)",

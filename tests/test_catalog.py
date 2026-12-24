@@ -45,6 +45,14 @@ class CatalogTests(unittest.TestCase):
                 )
         self.assertCountEqual(names, [p.name for p in SKILLS.iterdir() if p.is_dir()])
 
+    def test_standalone_handoff_contract(self):
+        family = list(SKILLS.glob("harness-*/SKILL.md"))
+        contracts = set()
+        for skill in family:
+            self.assertIn("(references/workspace.md)", skill.read_text())
+            contracts.add((skill.parent / "references/workspace.md").read_text())
+        self.assertEqual(len(contracts), 1)
+
     def test_local_links(self):
         docs = [README, TRIGGERS, OUTCOMES, *(ROOT / "docs").glob("*.md")]
         for doc in [*docs, *SKILLS.rglob("*.md")]:

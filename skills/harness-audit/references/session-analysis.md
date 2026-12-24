@@ -1,4 +1,36 @@
-# Local Pi session analysis
+# Analyze sessions in any harness
+
+- [Evidence checks for any harness](#evidence-checks)
+- [Optional reports](#optional-reports-for-known-formats)
+- [Pi scope](#choose-scope-first), [examples](#examples) and [metrics](#interpret-the-evidence)
+
+## Evidence checks
+
+1. Bound the request by target, profile, project and time. Default to the
+   current project and last seven days UTC. If the source cannot isolate
+   that scope, ask before broadening it.
+2. Find the smallest read-only source that answers the question. Check
+   installed help for reports, then inspect local schema or export metadata.
+   A supported report, a read-only query or a bounded transcript review
+   can all work. If unavailable, ask for a redacted sample or report the gap.
+3. Verify one trace before aggregating. Check event identity, timestamps,
+   call/result pairing and what counts as failure. Separate wrapper and
+   inner outcomes. Check whether retries, branches, summaries or worker
+   runs duplicate events. Never deduplicate solely by matching text.
+4. Count only supported measures. For example, a tool list proves availability,
+   not execution; a pruned record does not prove a missed skill. Check whether
+   usage is incremental or cumulative and whether cached input is included.
+   Keep incompatible measures separate and missing values unknown.
+5. Report source, window, units, coverage and exclusions. Trace a suspected
+   pattern to a specific decision and check a counterexample before
+   recommending a change. Keep raw records private.
+
+## Optional reports for known formats
+
+For matching Codex records see [native reports](skill-audit.md#native-reports).
+The remaining commands and field definitions apply only to Pi.
+
+## Local Pi session analysis
 
 For historical Pi questions use the bundled `scripts/sessions.py` with
 Python 3.10+ (standard library, read-only). Resolve its absolute path from
@@ -76,7 +108,9 @@ python3 "$s" compare --at 3d
   don't add its Codemode row to the other rows to measure tool reliability.
   Repeats compare successive known arguments
   for the same tool within a user turn; retries follow a failure.
-  Truncated arguments and calls without results can hide repeats.
+  The tools report counts truncated Bash previews as `partial_args`.
+  Matching long previews after a failure are `possible_retries`, not
+  exact retries: the missing suffixes may differ.
 - `volume` ranks saved top-level tool text by characters, not tokens or
   billed input. It excludes images and counts each Codemode batch once,
   using `codemode:mixed` for multiple tool names. Large means at least
@@ -88,7 +122,10 @@ python3 "$s" compare --at 3d
   signals never change execution error counts.
 - Skills separate expanded commands, explicit file reads (including lists)
   and Bash candidates (`cat`, `head`, `tail`, `bat`). A command can succeed
-  without reading a file or fail after reading it. No count proves compliance.
+  without reading a file or fail after reading it. A complete leading read
+  may survive truncation. `bash_visible` means matching frontmatter appeared
+  in batch output, even if the command failed. It does not establish which
+  call emitted the text or whether the agent followed the skill.
   `routing` checks matching user prompts up to the next user
   entry. No read is a candidate, not a missed trigger: prior context,
   branching or incomplete logs may explain it. Compare some successful

@@ -1,6 +1,6 @@
 # Test an instruction change
 
-Run controlled trials with `harness-write`. Its testing reference holds the
+Run controlled trials with `harness-eval` when installed. Its routing reference holds the
 comparison table, the selection cases, isolation and scoring, and
 `scripts/run-trial` runs them headless on Claude Code and Pi.
 

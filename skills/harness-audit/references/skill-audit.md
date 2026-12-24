@@ -23,7 +23,9 @@ useful on demand even if automatic selection hurts routine tasks.
 ## Gather only the evidence needed
 
 For a source review, inspect the skill and its dependencies directly.
-History is optional. For a supplied trace, choose the matching format.
+History is optional. For a supplied trace, follow the
+[session evidence checks](session-analysis.md). The examples below are
+optional shortcuts for two specific trace formats.
 Use Python 3.11+ and resolve the path from the installed skill. The example
 assumes the shared installation directory.
 

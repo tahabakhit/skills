@@ -60,21 +60,25 @@ The last command is the arm without the skill. To compare a revision, point
 the first argument at the revised copy and keep the cases the same. Run three
 arms for a real decision: absent, current and revised. A hit case passes when
 more than half of its runs reach the skill. A miss case passes when at most
-half do. Raw transcripts stay in the output folder, so read them before you
+half do. Any execution error invalidates the case. Case IDs must be unique ignoring ASCII
+case; use only ASCII letters, digits, dashes and underscores. Use a fresh
+empty output folder. The working directory is not a security boundary;
+use a disposable profile with no live secrets. Raw transcripts stay in
+the output folder, so read them before you
 believe a number.
 
 | Harness | Signal that the agent reached the skill | Status |
 | --- | --- | --- |
 | `claude` | A `Skill` tool call, or a tool call that reads `/<name>/SKILL.md` | Verified, Claude Code 2.1.355 |
 | `pi` | A tool call whose arguments name `/<name>/SKILL.md` | Verified, Pi 1.11.0 |
-| `codex` | A command item that reads `/<name>/SKILL.md` | Untested: finish it after a first real run |
+| `codex` | A command item that reads `/<name>/SKILL.md` | Synthetic fixture only; verify against a live exec stream |
 | `canary` | A file that the sandbox copy of the skill tells the agent to create | Works anywhere, set `CANARY_CMD` |
 
-After a harness upgrade, run `scripts/selftest`. It replays recorded events
-through each filter without any model call, so a harness that changed its
-output format fails there and not as a silent run of misses. A run that fails
+After a harness upgrade, run `scripts/selftest`. It replays fixture events
+through each filter without any model call, so it checks known formats only; verify new client events separately. A run that fails
 to start counts as an error, never as a miss.
 
+Name adapters with ASCII letters, digits, dashes or underscores.
 To add a harness, copy `scripts/adapters/canary.sh` and write two commands,
 `run` and `hit`. Record one real transcript into `scripts/fixtures/` so the
 selftest covers it.

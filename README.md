@@ -20,9 +20,11 @@ and any scripts or references it needs. You can install one without the rest.
 | Environment | [linux](skills/linux/SKILL.md) | Automatic | Troubleshoot Linux systems and build packages |
 | Environment | [macos](skills/macos/SKILL.md) | Automatic | Diagnose and administer macOS systems |
 | Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
-| Agents | [harness-design](skills/harness-design/SKILL.md) | Automatic | Design agent tools, extensions, instructions and prompt caching |
-| Agents | [harness-audit](skills/harness-audit/SKILL.md) | Automatic | Diagnose agent setups, Pi and Codex sessions, tool usage and skill behavior |
-| Agents | [harness-write](skills/harness-write/SKILL.md) | Automatic | Write and test skills, AGENTS.md files and other documents that agents read |
+| Agents | [harness-research](skills/harness-research/SKILL.md) | Automatic | Track client releases, model and API changes, papers and community signals |
+| Agents | [harness-eval](skills/harness-eval/SKILL.md) | Automatic | Compare agent behavior and run routing or regression trials |
+| Agents | [harness-design](skills/harness-design/SKILL.md) | Automatic | Design agent tools, extensions, memory, delegation and rollouts |
+| Agents | [harness-audit](skills/harness-audit/SKILL.md) | Automatic | Diagnose agent setups, sessions, tool usage and skill behavior across harnesses |
+| Agents | [harness-write](skills/harness-write/SKILL.md) | Automatic | Author skills, AGENTS.md files and other documents that agents read |
 
 **Automatic** skills can apply when the task needs them. **User intent**
 skills wait for a request in plain language. Both are visible to the model;
@@ -62,6 +64,8 @@ Ask for a task in plain language, or invoke a skill directly if your client
 supports it. Pi uses `/skill:name`, not `/name`:
 
 ```text
+/skill:harness-research Check provider changelogs since our last review.
+/skill:harness-eval Plan a controlled comparison of two routing descriptions.
 /skill:harness-design Design a retry-safe tool for publishing exports.
 /skill:harness-audit Which tools failed most in this project over the last 7 days?
 /skill:harness-write Tighten this AGENTS.md so the agent stops skipping the test step.
@@ -71,19 +75,25 @@ supports it. Pi uses `/skill:name`, not `/name`:
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
 ```
 
-[Pi session analysis](skills/harness-audit/references/session-analysis.md) runs
+[Session analysis](skills/harness-audit/references/session-analysis.md) uses
+the target harness’s available evidence. The optional Pi helper runs
 locally with Python 3.10+ and no dependencies. To try it from a checkout,
 run `python3 skills/harness-audit/scripts/sessions.py --help`. Run its isolated
 tests with `python3 tests/test_sessions.py`.
 
-The `harness-write` trial runner needs POSIX `sh`, `jq` and `perl`. Check its
-adapters offline with `sh skills/harness-write/scripts/selftest`.
+The `harness-eval` trial runner needs POSIX `sh`, `jq` and `perl`. Check its
+adapters offline with `sh skills/harness-eval/scripts/selftest`.
 
 The bundled setup, trace and native Codex reports use Python 3.11+ without
 third-party dependencies. Run `python3 skills/harness-audit/scripts/audit.py --help`.
 
-The former `harness` skill is split into `harness-design` and `harness-audit`.
-Remove the old copy after installing the replacements. See the [migration guide](docs/audit.md).
+For upgrades from `harness-write`, install `harness-eval` for the trial runner.
+The five harness skills work independently. They share [handoff conventions](skills/harness-research/references/workspace.md)
+under `~/.agents/harness/` for personal work or `.agents/harness/` at the project
+root for project work. Start with a release review or local audit. No background
+monitor or automatic upgrade is installed.
+
+For the former `harness` skill, see the [migration guide](docs/audit.md).
 
 When upgrading, replace `grill` with `brainstorm` (which still recognizes
 “grill me”). Install `documentation` in place of `domain` for project docs,

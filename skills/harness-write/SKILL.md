@@ -1,6 +1,6 @@
 ---
 name: harness-write
-description: Write, revise or test documents that agents read, such as skills, AGENTS.md, CLAUDE.md and the docs they link to. Skip tool design and session diagnosis.
+description: Write, revise or simplify instructions and documents that agents read, such as skills, AGENTS.md, CLAUDE.md and the docs they link to. Skip controlled trials, tool design and session diagnosis.
 ---
 
 # Write documents agents follow
@@ -13,10 +13,11 @@ The wording of the output may vary.
 | Question | Reference |
 | --- | --- |
 | How should a skill's frontmatter, invocation, size and split be chosen? | [Skills](references/skills.md) |
-| Does the document change behavior, and is a skill reached? | [Testing](references/testing.md) |
+| How should instructions be scoped and checked? | [Acceptance criteria](references/acceptance.md) |
 
 Use `harness-design` to decide whether a rule belongs in a tool, a hook, a
 skill or always-loaded text. Use `harness-audit` to diagnose a past session.
+Use `harness-eval` for controlled behavioral comparisons.
 
 ## Levers
 
@@ -56,3 +57,5 @@ Always-loaded text costs the agent's attention on every turn, so spend it
 only on constraints that hold across the session. Every extra document costs
 you memory of which documents exist and when to use them, so spend that only
 where your judgment matters.
+
+For durable findings and changes follow the [workspace handoff](references/workspace.md).

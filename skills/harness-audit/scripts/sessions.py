@@ -19,6 +19,9 @@ COMMANDS = ("summary", "cost", "tools", "volume", "skills", "prompts", "correcti
 CORRECTION = re.compile(
     r"^(?:no\b|nope\b|wrong\b|actually\b|stop\b|don['’]t\b|do not\b|"
     r"i (?:said|meant|asked|already told)\b|that['’]s not\b|not what\b|"
+    r"try again\b|i (?:(?:can still|still can) (?:hear|see)\b|can (?:hear|see) [^\n]{1,80} still\b)|"
+    r"(?:it|this|that) still (?:doesn['’]t|isn['’]t|fails|does not)\b|"
+    r"the [^\n]{1,64} version [^\n]{0,40}is outdated\b|"
     r"you (?:missed|forgot|should|didn['’]t)\b)", re.I)
 SKILL = re.compile(r'^<skill name="([^"]+)"[^>]*>.*?</skill>\s*', re.S)
 SECRET = re.compile(
@@ -188,6 +191,21 @@ def usage(entry, msg):
     return key, kind, record.get("usage") or {}
 
 
+class BashPreview(str):
+    """A truncated prefix is never an exact call signature."""
+
+
+def decode_preview(raw):
+    if not isinstance(raw, str):
+        return raw
+    try:
+        return json.loads(raw)
+    except ValueError:
+        if raw.startswith('{"command":"') and raw.endswith('...'):
+            return BashPreview(raw[:-3])
+        return None
+
+
 def operations(msg, pending):
     """Prefer actual nested records over guesses from JavaScript source."""
     if msg.get("role") == "assistant":
@@ -201,12 +219,7 @@ def operations(msg, pending):
     calls = (msg.get("details") or {}).get("calls") if name == "codemode" else None
     yield name, args, bool(msg.get("isError")), False
     for call in calls or []:
-        preview = call.get("args")
-        if isinstance(preview, str):
-            try:
-                preview = json.loads(preview)
-            except ValueError:
-                preview = None
+        preview = decode_preview(call.get("args"))
         yield call.get("name", "?"), preview, call.get("status") != "ok", True
 
 
@@ -242,6 +255,12 @@ def shell_paths(command):
 
 
 def skill_names(name, args):
+    if name == "bash" and isinstance(args, BashPreview):
+        # Only consider a complete leading read, not an unfinished token.
+        match = re.match(r'^\{"command":"((?:cat|head|tail|bat) [^"\\;&|]+)[;&|]', args)
+        if not match:
+            return
+        args = {"command": match[1]}
     if not isinstance(args, dict):
         return
     if name == "read":
@@ -328,7 +347,7 @@ def metrics(counts):
                 usd_per_prompt=round(counts["usd"] / counts["prompts"], 6) if counts["prompts"] else None,
                 cache_pct=round(100 * counts["cacheRead"] / eligible, 1) if eligible else None,
                 **{k: counts[k] for k in ("input", "output", "cacheRead", "cacheWrite",
-                  "unpriced", "calls", "errors", "retries", "compactions", "prompts", "corrections",
+                  "unpriced", "calls", "errors", "retries", "possible_retries", "compactions", "prompts", "corrections",
                   "wrappers", "wrapper_errors", "nested_calls", "nested_errors",
                   "web_results", "web_status_visible",
                   "web_failure_markers", "web_degraded_markers", "web_incomplete_markers")})
@@ -458,7 +477,7 @@ class Report:
                         if a.query.casefold() in text.casefold():
                             explicit = expanded and expanded[1] == a.skill
                             route = dict(time=at.isoformat(), session=sid, line=line,
-                                         explicit=bool(explicit), reads=0, failed=0, bash_candidates=0, bash_failed=0)
+                                         explicit=bool(explicit), reads=0, failed=0, bash_candidates=0, bash_failed=0, bash_visible=0)
                             self.add_row(route)
                     counts["prompts"] += 1
                     if CORRECTION.match(text):
@@ -468,6 +487,10 @@ class Report:
                 if role == "toolResult":
                     counts.update(retrieval_flags(msg))
                 names, failures = [], 0
+                visible = set()
+                if role == "toolResult" and a.report in ("skills", "routing"):
+                    visible = set(re.findall(
+                        r"(?m)^[ \t]*---\s*\nname:[ \t]*([\w.-]+)[ \t]*\r?\n", body(msg)))
                 for name, args, failed, nested in operations(msg, pending):
                     failures += int(failed)
                     if a.report == "show" and (not a.errors_only or failed):
@@ -481,7 +504,14 @@ class Report:
                     stats = self.tools[name]
                     stats["calls"] += 1
                     stats["errors"] += int(failed)
-                    if args is not None:
+                    if isinstance(args, BashPreview):
+                        stats["partial_args"] += 1
+                        last = previous.get(name)
+                        if last and last[1] and last[0] == args and len(args) >= 100:
+                            stats["possible_retries"] += 1
+                            counts["possible_retries"] += 1
+                        previous[name] = (args, failed)
+                    elif args is not None:
                         signature = digest(args)
                         last = previous.get(name)
                         if last and last[0] == signature:
@@ -495,6 +525,13 @@ class Report:
                         field = "failed" if failed else "reads"
                         if name == "bash":
                             field = "bash_failed" if failed else "bash_candidates"
+                            # Output is batch-wide. Attribute visible front matter once,
+                            # independently of the shell's final exit status.
+                            if skill in visible:
+                                visible.remove(skill)
+                                self.skills[skill]["bash_visible"] += 1
+                                if route is not None and skill == a.skill:
+                                    route["bash_visible"] += 1
                         self.skills[skill][field] += 1
                         if route is not None and skill == a.skill:
                             route[field] += 1
@@ -520,8 +557,8 @@ class Report:
             rows.sort(key=lambda r: r["chars"], reverse=True)
         elif a.report in ("tools", "skills"):
             is_tool = a.report == "tools"
-            fields = ("calls", "errors", "repeats", "retries") if is_tool else (
-                "explicit", "reads", "failed", "bash_candidates", "bash_failed")
+            fields = ("calls", "errors", "repeats", "retries", "possible_retries", "partial_args") if is_tool else (
+                "explicit", "reads", "failed", "bash_candidates", "bash_failed", "bash_visible")
             table = self.tools if is_tool else self.skills
             rows = [dict(name=k, **{field: v[field] for field in fields}) for k, v in table.items()]
             if a.errors_only:

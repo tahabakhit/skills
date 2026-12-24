@@ -43,6 +43,39 @@ class Sessions(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    @staticmethod
+    def bash_preview(command, status="ok", output=""):
+        call = dict(name="bash", args=command, status=status)
+        return message("toolResult", output, toolName="codemode", details=dict(calls=[call]))
+
+    def test_visible_despite_failure(self):
+        self.session(message("user", "try again"),
+                     self.bash_preview('{"command":"cat ~/skills/rex/SKILL.md; ls ...',
+                                       "error", "---\nname: rex\n---"))
+        for args in [("skills",), ("routing", "again", "--skill", "rex")]:
+            row = self.run_cli(*args)["rows"][0]
+            self.assertEqual((row["bash_failed"], row["bash_visible"]), (1, 1))
+
+    def test_no_guessed_skill(self):
+        self.session(*(self.bash_preview('{"command":"' + cmd + '...', output="---\nname: rex\n---")
+                       for cmd in ("echo /rex/SKILL.md;", "cat /rex/SKILL.md")))
+        self.assertEqual(self.run_cli("skills")["rows"], [])
+
+    def test_prefix_is_not_exact(self):
+        prefix = '{"command":"ls ' + "x" * 120 + "..."
+        self.session(message("user", "try again"), self.bash_preview(prefix, "error"),
+                     self.bash_preview(prefix))
+        row = self.run_cli("summary")["rows"][0]
+        self.assertEqual((row["retries"], row["possible_retries"], row["corrections"]), (0, 1, 1))
+
+    def test_exact_retry_and_turn_reset(self):
+        command = '{"command":"pwd"}'
+        self.session(message("user", "try again"), self.bash_preview(command, "error"),
+                     self.bash_preview(command, "error"), message("user", "try another directory"),
+                     self.bash_preview(command))
+        row = self.run_cli("summary")["rows"][0]
+        self.assertEqual((row["retries"], row["possible_retries"], row["corrections"]), (1, 0, 1))
+
     def test_compare_requires_both_windows(self):
         self.run_cli("compare", "--at", DAY, "--limit", "1", fail=True)
         result = self.run_cli("compare", "--at", DAY, "--limit", "2")
@@ -86,7 +119,7 @@ class Sessions(unittest.TestCase):
         errors = self.run_cli("show", "--session", "abc", "--errors-only")["rows"]
         self.assertEqual([row["tool"] for row in errors], ["read", "bash"])
         self.assertEqual(self.run_cli("skills")["rows"], [
-            dict(name="harness-audit", explicit=1, reads=1, failed=1, bash_candidates=0, bash_failed=0)])
+            dict(name="harness-audit", explicit=1, reads=1, failed=1, bash_candidates=0, bash_failed=0, bash_visible=0)])
         self.assertNotIn("private", str(self.run_cli("prompts", "--text")))
 
     def test_routing_matches_only_the_prompt_before_a_load(self):
