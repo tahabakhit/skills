@@ -8,10 +8,8 @@ and any scripts or references it needs. You can install one without the rest.
 
 | Area | Skill | Invocation | Use it to |
 | --- | --- | --- | --- |
-| Planning | [brainstorm](skills/brainstorm/SKILL.md) | User intent | Explore alternatives or stress-test a plan together |
 | Knowledge | [documentation](skills/documentation/SKILL.md) | Automatic | Write and maintain READMEs, guides, architecture docs, glossaries and ADRs |
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims against primary sources and cite version-specific evidence |
-| Engineering | [scaffold](skills/scaffold/SKILL.md) | Automatic | Bootstrap a project with a repeatable check |
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
 | Engineering | [code-review](skills/code-review/SKILL.md) | User intent | Review a patch for regressions without editing it |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
@@ -48,7 +46,7 @@ or install a single skill for Pi across projects:
 
 ```sh
 npx skills add tahabakhit/skills --list
-npx skills add tahabakhit/skills --global --agent pi --skill scaffold
+npx skills add tahabakhit/skills --global --agent pi --skill documentation
 ```
 
 For another client, change the agent name or copy the entire skill directory
@@ -68,7 +66,6 @@ supports it. Pi uses `/skill:name`, not `/name`:
 /skill:harness-audit Which tools failed most in this project over the last 7 days?
 /skill:harness-write Tighten this AGENTS.md so the agent stops skipping the test step.
 /skill:architecture Trace retry handling across the CLI and scheduler.
-/skill:scaffold Create a local Python CLI project with pytest.
 /skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
 ```
@@ -93,8 +90,7 @@ monitor or automatic upgrade is installed.
 
 For the former `harness` skill, see the [migration guide](docs/audit.md).
 
-When upgrading, replace `grill` with `brainstorm` (which still recognizes
-“grill me”). Install `documentation` in place of `domain` for project docs,
+Install `documentation` in place of `domain` for project docs,
 including terminology and decisions. Remove the old copy after upgrading.
 Install `architecture` in place of `code-design` and `code-architecture`.
 Remove superseded copies, including the old `design` preview, and refresh
