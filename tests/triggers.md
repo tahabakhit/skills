@@ -18,7 +18,7 @@ coverage, not what a model will actually choose.
 | architecture | /skill:architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |
 | code-review | Review this diff for regressions. | Fix the regression in this diff. | Where is the license? |
 | simplify | Clean up the changed lines without changing behavior. | Review these changes without editing. | Explain semantic versioning. |
-| wizard | /skill:wizard Write an interactive Bash script that guides me through manual dashboard setup. | Write an interactive Bash script that guides me through manual dashboard setup. | Explain the project name. |
+| walkthrough | Walk me through the dashboard steps to connect CI from this SSH session. | Write a setup guide for the README. | Explain the project name. |
 | linux | Diagnose why my Arch systemd user service fails at login. | Explain the service layer in this application. | Rewrite the introduction. |
 | macos | Diagnose why launchd keeps restarting this job on macOS. | Explain the job scheduler in this Go package. | List open project milestones. |
 | chezmoi | Why is my managed zshrc drifting after chezmoi apply? | Explain the syntax of this Zsh function. | Summarize the release notes. |

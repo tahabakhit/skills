@@ -13,7 +13,7 @@ and any scripts or references it needs. You can install one without the rest.
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
 | Engineering | [code-review](skills/code-review/SKILL.md) | User intent | Review a patch for regressions without editing it |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
-| Automation | [wizard](skills/wizard/SKILL.md) | Command-only | Generate an interactive Bash walkthrough for manual steps |
+| Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
 | Environment | [linux](skills/linux/SKILL.md) | Automatic | Troubleshoot Linux systems and build packages |
 | Environment | [macos](skills/macos/SKILL.md) | Automatic | Diagnose and administer macOS systems |
 | Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
@@ -65,6 +65,7 @@ supports it. Pi uses `/skill:name`, not `/name`:
 /skill:harness-design Design a retry-safe tool for publishing exports.
 /skill:harness-audit Which tools failed most in this project over the last 7 days?
 /skill:harness-write Tighten this AGENTS.md so the agent stops skipping the test step.
+/skill:walkthrough Walk me through setting up OAuth from an SSH session.
 /skill:architecture Trace retry handling across the CLI and scheduler.
 /skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
@@ -89,6 +90,12 @@ root for project work. Start with a release review or local audit. No background
 monitor or automatic upgrade is installed.
 
 For the former `harness` skill, see the [migration guide](docs/audit.md).
+
+Replace `wizard` with `walkthrough`. Ask in plain language or use
+`/skill:walkthrough`. For a generated script, preview with `--plan`,
+use `--remote` to avoid local browser launches, and `--resume` to recheck
+state after interruption. Existing scripts are standalone; regenerate them
+to use the new stage interface.
 
 Install `documentation` in place of `domain` for project docs,
 including terminology and decisions. Remove the old copy after upgrading.
