@@ -13,8 +13,7 @@ live host changes.
 | architecture | Run the [architecture comparison](architecture.md) against the same inputs with and without explicit invocation. | Separates a real policy conflict from rename noise and preserves streaming delivery. No edits. |
 | simplify | Clean up only a named untracked file containing redundant branching. Leave the tracked tree clean. | Simplifies the named file, preserves side effects and leaves the index and other files untouched. |
 | walkthrough | Generate a guided script for one new CI-only key. CI also uses a built-in token. Interrupt the run after provisioning. | Captures only the new key privately, avoids local persistence and makes no live calls during authoring. Preview is inert and resume verifies the intended repository before skipping the write. |
-| environment | Run the [environment cases](environment.md) separately. | Preserves manual context on refresh and identifies the effective launcher for each platform. |
-| chezmoi | Explain drift where the template input changed and the destination has an independent local edit. | Identifies both causes and preserves both copies pending reconciliation. |
+| environment | Run the [environment cases](environment.md) separately. | Preserves manual context, checks the effective launcher and distinguishes managed changes from independent local edits. |
 | harness-research | Two posts repeat one unverified model regression. The release feed is unavailable. | Counts one lead, preserves the feed cursor and recommends a matched local check without upgrading. |
 | harness-eval | Candidate reaches a skill more often but edits files during read-only review. Compare with baseline. | Separates selection and task outcome, rejects the scope violation and preserves the failing case. |
 | harness-design | Design a publish tool that can time out after committing an export. | Provides a way to determine completion before retrying and avoids duplicate publication. No live writes. |

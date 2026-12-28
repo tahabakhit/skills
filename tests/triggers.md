@@ -20,7 +20,6 @@ coverage, not what a model will actually choose.
 | simplify | Clean up the changed lines without changing behavior. | Review these changes without editing. | Explain semantic versioning. |
 | walkthrough | Walk me through the dashboard steps to connect CI from this SSH session. | Write a setup guide for the README. | Explain the project name. |
 | environment | Discover and document this machine’s environment. | Rename a test environment variable in this Go package. | Rewrite the introduction. |
-| chezmoi | Why is my managed zshrc drifting after chezmoi apply? | Explain the syntax of this Zsh function. | Summarize the release notes. |
 | harness-research | Check the latest agent SDK and model releases against our watchlist. | Why did my local session miss a tool yesterday? | Count tracked files. |
 | harness-eval | Compare two skill descriptions against held-out requests. | Rewrite my AGENTS.md. | Summarize this recipe. |
 | harness-design | Design a Pi tool for exporting reports with safe retries. | Why did Pi miss my skill trigger yesterday? | Explain this database index. |
@@ -64,3 +63,13 @@ other skill did not take over the decision.
 
 Keep new paraphrases outside the tuning set. These published examples are
 regressions, not held-out evidence.
+
+## Additional environment prompts
+
+Run these independently of the discovery case above. Only the first two
+should select `environment`:
+
+- Why is my managed zshrc drifting after chezmoi apply?
+- My desktop switched back to the old theme even though my dotfiles match. Why?
+- Explain the syntax of this Zsh function.
+- Summarize the release notes.

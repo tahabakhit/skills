@@ -7,6 +7,10 @@ values, check the parent as well as the key, or use a supported lookup with
 an explicit fallback. Match whitespace and escaping to the file format.
 [Template reference](https://www.chezmoi.io/reference/templates/)
 
+For optional local data, `{{ dig "overlay" true . }}` defaults only when the
+key is missing. `{{ .overlay | default true }}` can fail on a missing key and
+turns an explicit `false` into `true`. Test both cases.
+
 Keep shared blocks in `.chezmoitemplates/` and pass the intended data context
 at the call site. Inside `range` or `with`, `.` can change. Save the original
 context if the block still needs root data. For machine-level choices, see
