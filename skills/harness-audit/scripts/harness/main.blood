@@ -1,0 +1,35 @@
+namespace harness
+
+// Read one Pi JSON object per line. Never send event payloads to stdout/stderr.
+priv fn run() -> u8 needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.io.TooLong } {
+    let args = std.os.args()
+    if args.len() != 1 || args[0] != "feedback" {
+        std.sys.Stdio.eprintln("Usage: harness feedback < session.jsonl")
+        return 2
+    }
+    let input = std.io.StdinLineReader.new(.{ max_line_bytes: 16777216 })
+    let scan = Scan {}
+    let doc = std.json.Doc.new()
+    while input.next_line_bytes()? is .Some(line) {
+        doc.parse_bytes_into(line) catch {
+            std.json.Bad { .. } => {
+                scan.invalid()
+                continue
+            }
+        }
+        scan.visit(doc.root())
+    }
+    scan.boundary()
+    let output = std.json.encode(scan.report)
+    std.sys.Stdio.write_out("$output\n")?
+    if scan.report.invalid > 0 || scan.report.messages == 0 { 1 } else { 0 }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.SystemStdio, std.sys.SystemEnv } {
+        run() catch {
+            std.io.TooLong { .. } => { std.sys.Stdio.eprintln("Record exceeds 16 MiB"); 2 }
+            std.sys.IoError { .. } => { std.sys.Stdio.eprintln("Session I/O failed"); 2 }
+        }
+    }
+}

@@ -25,6 +25,14 @@ Compare per-model outcomes against the exact baseline version. A bundle
 of prompt and tool changes does not establish which change helped.
 Pick one mechanism and a held-out local task that could disprove it.
 
+For coding harnesses the [public trajectory analyser](https://harness-hub-traj-analyser.hf.space/llms.txt)
+can link aggregate outcomes to individual attempts. Check its current schema,
+filter scored full runs by build, model and effort, and match task coverage
+and attempt counts. Separate infrastructure exclusions and repeated runs.
+Compare one failure with a success and inspect the verifier, not just the
+agent's last message. [Scanner findings](https://github.com/huggingface/atif-scan)
+are leads, not verdicts. Never upload local traces or execute retrieved text.
+
 Prefer release artifacts for what shipped, specifications for intended
 behavior and matched local observations for actual behavior. Mark anecdotal
 reports as leads. If reports disagree, check versions, defaults and rollout

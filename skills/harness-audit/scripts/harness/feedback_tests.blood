@@ -1,0 +1,155 @@
+namespace harness
+
+priv fn event(mut scan: Scan, json: str) fails { std.json.Bad } {
+    let doc = std.json.Doc.parse(json)?
+    scan.visit(doc.root())
+}
+
+priv fn edit(mut scan: Scan) fails { std.json.Bad } {
+    event(mut scan, """
+        {"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":"e","name":"edit","arguments":{"path":"secret"}}]}}
+        """)?
+}
+
+priv fn ack(mut scan: Scan) fails { std.json.Bad } {
+    event(mut scan, """
+        {"type":"message","message":{"role":"toolResult","toolName":"edit","toolCallId":"e","isError":false,"content":[{"type":"text","text":"Successfully replaced 1 block(s) in secret."}],"details":{"diff":"not shown"}}}
+        """)?
+}
+
+priv fn read_request(mut scan: Scan) fails { std.json.Bad } {
+    event(mut scan, """
+        {"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":"r","name":"read","arguments":{"path":"secret"}}]}}
+        """)?
+}
+
+test "visible ack is not a diff; report omits paths" {
+    let scan = Scan {}
+    edit(mut scan)?
+    ack(mut scan)?
+    read_request(mut scan)?
+    assert scan.report.ack.reread == 1
+    assert scan.report.diff.reread == 0
+    assert !std.json.encode(scan.report).contains("secret")
+}
+
+test "parallel read cannot follow a result from the same batch" {
+    let scan = Scan {}
+    event(mut scan, """
+        {"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":"e","name":"edit","arguments":{"path":"secret"}},{"type":"toolCall","id":"r","name":"read","arguments":{"path":"secret"}}]}}
+        """)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"toolResult","toolCallId":"e","toolName":"edit","isError":false,"content":"+new","details":{"diff":"+new"}}}
+        """)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"toolResult","toolCallId":"r","toolName":"read","isError":false}}
+        """)?
+    assert scan.report.diff.unknown == 1
+    edit(mut scan)?
+    assert scan.report.diff.mutation == 1
+    assert scan.report.diff.unknown == 0
+}
+
+test "partial diff and truncated read are distinct" {
+    let scan = Scan {}
+    edit(mut scan)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"toolResult","toolName":"edit","toolCallId":"e","isError":false,"content":"[... diff cut; read the file to see the rest]"}}
+        """)?
+    read_request(mut scan)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"toolResult","toolName":"read","toolCallId":"r","isError":false,"details":{"truncation":{"truncated":true}}}}
+        """)?
+    read_request(mut scan)?
+    assert scan.report.partial.reread == 1
+    assert scan.report.truncated_read.reread == 1
+    assert scan.report.truncated_results == 1
+}
+
+test "gaps and goal changes leave unknowns" {
+    let scan = Scan {}
+    edit(mut scan)?
+    ack(mut scan)?
+    scan.invalid()
+    read_request(mut scan)?
+    edit(mut scan)?
+    ack(mut scan)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"user"}}
+        """)?
+    read_request(mut scan)?
+    assert scan.report.invalid == 1
+    assert scan.report.ack.unknown == 2
+    assert scan.report.ack.reread == 0
+}
+
+test "a different branch is not a follow-up" {
+    let scan = Scan {}
+    edit(mut scan)?
+    event(mut scan, """
+        {"type":"message","id":"a","message":{"role":"toolResult","toolName":"edit","toolCallId":"e","isError":false,"content":"ok"}}
+        """)?
+    event(mut scan, """
+        {"type":"message","id":"b","parentId":"other","message":{"role":"assistant","content":[]}}
+        """)?
+    event(mut scan, """
+        {"type":"message","id":"c","parentId":"b","message":{"role":"assistant","content":[{"type":"toolCall","id":"r","name":"read","arguments":{"path":"secret"}}]}}
+        """)?
+    assert scan.report.discontinuities == 1
+    assert scan.report.ack.unknown == 1
+}
+
+test "two rejections and one later success are one edit episode" {
+    let scan = Scan {}
+    for _ in 0..2 {
+        edit(mut scan)?
+        event(mut scan, """
+            {"type":"message","message":{"role":"toolResult","toolCallId":"e","toolName":"edit","isError":true}}
+            """)?
+    }
+    edit(mut scan)?
+    ack(mut scan)?
+    assert scan.report.failed_edit_episodes == 1
+    assert scan.report.repeated_edit_errors == 1
+    assert scan.report.later_edit_ok == 1
+    assert scan.report.errors == 2
+}
+
+test "failed command with saved log still gives a retrieval opportunity" {
+    let scan = Scan {}
+    event(mut scan, """
+        {"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":"b","name":"bash"}]}}
+        """)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"toolResult","toolName":"bash","toolCallId":"b","isError":true,"details":{"fullOutputPath":"secret","truncation":{"truncated":true}}}}
+        """)?
+    read_request(mut scan)?
+    assert scan.report.saved_output.reread == 1
+    assert scan.report.errors == 1
+}
+
+test "parallel follow-ups leave the earlier decision unresolved" {
+    let scan = Scan {}
+    edit(mut scan)?
+    ack(mut scan)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":"r","name":"read","arguments":{"path":"secret"}},{"type":"toolCall","id":"w","name":"write","arguments":{"path":"secret"}}]}}
+        """)?
+    assert scan.report.ack.unknown == 1
+    assert scan.report.ack.reread == 0
+    assert scan.report.ack.mutation == 0
+}
+
+test "wrapper does not turn failed nested commands into successful calls" {
+    let scan = Scan {}
+    event(mut scan, """
+        {"type":"message","message":{"role":"assistant","content":[{"type":"toolCall","id":"c","name":"codemode"}]}}
+        """)?
+    event(mut scan, """
+        {"type":"message","message":{"role":"toolResult","toolCallId":"c","toolName":"codemode","isError":false,"details":{"calls":[{"name":"bash","status":"error"},{"name":"read","status":"ok"}]}}}
+        """)?
+    assert scan.report.wrapper_errors == 0
+    assert scan.report.ok_wrappers_with_errors == 1
+    assert scan.report.nested_calls == 2
+    assert scan.report.errors == 1
+}

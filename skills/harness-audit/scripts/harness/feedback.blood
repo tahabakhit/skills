@@ -1,0 +1,246 @@
+namespace harness
+
+// Only direct file calls expose enough information to link results to decisions.
+@derive(std.Json, Copy)
+pub struct Follow {
+    pub reread: u64 = 0,
+    pub mutation: u64 = 0,
+    pub unknown: u64 = 0,
+}
+
+@derive(std.Json)
+pub struct Report {
+    pub messages: u64 = 0,
+    pub invalid: u64 = 0,
+    pub discontinuities: u64 = 0,
+    pub unmatched_results: u64 = 0,
+    pub missing_results: u64 = 0,
+    pub calls: u64 = 0,
+    pub errors: u64 = 0,
+    pub nested_calls: u64 = 0,
+    pub nested_errors: u64 = 0,
+    pub wrappers: u64 = 0,
+    pub wrapper_errors: u64 = 0,
+    pub ok_wrappers_with_errors: u64 = 0,
+    pub failed_edit_episodes: u64 = 0,
+    pub repeated_edit_errors: u64 = 0,
+    pub later_edit_ok: u64 = 0,
+    pub truncated_results: u64 = 0,
+    pub ack: Follow = Follow {},
+    pub diff: Follow = Follow {},
+    pub partial: Follow = Follow {},
+    pub other_edit: Follow = Follow {},
+    pub saved_output: Follow = Follow {},
+    pub truncated_read: Follow = Follow {},
+}
+
+@derive(Copy)
+pub enum Feedback { Ack, Diff, Partial, Other, Truncated, Saved }
+pub struct Call { pub name: str, pub path: str }
+
+// Do not carry unbounded sets of trace-controlled IDs or targets across events.
+priv const MAX_TRACKED: u64 = 4096
+pub struct Scan {
+    pub report: Report = Report {},
+    pub last: str = "",
+    pub pending: Map<str, Call> = Map.new(),
+    pub ambiguous: Set<str> = Set.new(),
+    pub failed_edits: Set<str> = Set.new(),
+    pub watching: Map<str, Feedback> = Map.new(),
+}
+
+priv fn text(node: std.json.DocNode, key: str) -> str {
+    let .Some(field) = node.get(key) else { return "" }
+    field.as_str() ?? ""
+}
+
+pub fn Scan.boundary(mut scan: Scan) {
+    scan.report.missing_results += scan.pending.len()
+    scan.pending.clear()
+    scan.ambiguous.clear()
+    scan.failed_edits.clear()
+    scan.watching.clear()
+}
+
+pub fn Scan.invalid(mut scan: Scan) {
+    scan.report.invalid += 1
+    scan.boundary()
+    scan.last = ""
+}
+
+pub fn Scan.visit(mut scan: Scan, event: std.json.DocNode) {
+    let kind = text(event, "type")
+    if kind.is_empty() { scan.invalid(); return }
+    if kind == "session" { scan.boundary(); scan.last = ""; return }
+    if !scan.last.is_empty() && text(event, "parentId") != scan.last {
+        scan.report.discontinuities += 1
+        scan.boundary()
+    }
+    scan.last = text(event, "id")
+    if kind == "compaction" || kind == "branch_summary" { scan.boundary() }
+    if kind != "message" { return }
+    let .Some(msg) = event.get("message") else { scan.invalid(); return }
+    scan.report.messages += 1
+    let role = text(msg, "role")
+    if role == "user" { scan.boundary() }
+    if role == "assistant" { scan.requests(msg) }
+    if role == "toolResult" { scan.result(msg) }
+    if role.is_empty() { scan.invalid() }
+}
+
+// Count unknown up front. A subsequent decision on the exact path moves it
+// into one of the observed buckets. A gap or end of stream leaves it unknown.
+pub fn Follow.mark(mut f: Follow, action: str) {
+    if action.is_empty() { f.unknown += 1; return }
+    f.unknown -= 1
+    if action == "read" { f.reread += 1 } else { f.mutation += 1 }
+}
+
+pub fn Report.mark(mut r: Report, feedback: Feedback, action: str) {
+    match feedback {
+        .Ack => r.ack.mark(action)
+        .Diff => r.diff.mark(action)
+        .Partial => r.partial.mark(action)
+        .Other => r.other_edit.mark(action)
+        .Saved => r.saved_output.mark(action)
+        .Truncated => r.truncated_read.mark(action)
+    }
+}
+
+pub fn Scan.requests(mut scan: Scan, msg: std.json.DocNode) {
+    if scan.pending.len() > 0 { scan.boundary() }
+    scan.ambiguous.clear()
+    let .Some(blocks) = msg.get("content") else { scan.invalid(); return }
+    if !blocks.is_array() && !blocks.is_str() { scan.invalid(); return }
+    // Wait for the whole batch. A read alongside a mutation of the same
+    // file has no reliable order and must not count as a reread.
+    let decisions: Map<str, str> = Map.new()
+    let it = blocks.elems()
+    while it.next(blocks) is .Some(block) {
+        if text(block, "type") != "toolCall" { continue }
+        let id = text(block, "id")
+        let name = text(block, "name")
+        if id.is_empty() || id.len() > 4096 || name.is_empty() || name.len() > 4096 ||
+            scan.pending.contains(id) || scan.pending.len() >= MAX_TRACKED {
+            scan.invalid()
+            return
+        }
+        let path = ""
+        if name == "read" || name == "edit" || name == "write" {
+            if block.get("arguments") is .Some(args) { path = text(args, "path") }
+            if path.len() > 4096 { scan.invalid(); return }
+            if !path.is_empty() {
+                if decisions.contains(path) {
+                    decisions.insert(path.clone(), "ambiguous")
+                } else {
+                    decisions.insert(path.clone(), name.clone())
+                }
+            }
+        }
+        scan.pending.insert(move id, Call { name, path })
+    }
+    for path in decisions.keys_view() {
+        let action = decisions.get(path) ?? "ambiguous"
+        if action == "ambiguous" { scan.ambiguous.insert(path.clone()) }
+        if action == "write" || action == "ambiguous" { scan.failed_edits.remove(path) }
+        if scan.watching.remove(path) is .Some(feedback) && action != "ambiguous" {
+            scan.report.mark(feedback, action)
+        }
+    }
+}
+
+priv fn classify(msg: std.json.DocNode) -> Feedback {
+    let .Some(content) = msg.get("content") else { return .Other }
+    let body = content.as_str() ?? ""
+    let it = content.elems()
+    while it.next(content) is .Some(block) {
+        if text(block, "type") == "text" { body.push(text(block, "text")) }
+    }
+    if body.contains("[... diff cut;") { return .Partial }
+    if msg.get("details") is .Some(details) {
+        let diff = text(details, "diff")
+        if !diff.is_empty() && body.contains(diff) { return .Diff }
+    }
+    if body.starts_with("Successfully replaced ") || body == "ok" { return .Ack }
+    .Other
+}
+
+priv fn truncated(msg: std.json.DocNode) -> bool {
+    let .Some(details) = msg.get("details") else { return false }
+    let .Some(info) = details.get("truncation") else { return false }
+    let .Some(flag) = info.get("truncated") else { return false }
+    flag.as_bool() ?? false
+}
+
+pub fn Report.wrapper(mut r: Report, msg: std.json.DocNode, failed: bool) {
+    r.wrappers += 1
+    if failed { r.wrapper_errors += 1 }
+    let .Some(details) = msg.get("details") else { return }
+    let .Some(calls) = details.get("calls") else { return }
+    if !calls.is_array() { r.invalid += 1; return }
+    let before = r.nested_errors
+    let it = calls.elems()
+    while it.next(calls) is .Some(call) {
+        let status = text(call, "status")
+        if status != "ok" && status != "error" && status != "cancelled" {
+            r.invalid += 1
+            continue
+        }
+        r.calls += 1
+        r.nested_calls += 1
+        if status != "ok" {
+            r.errors += 1
+            r.nested_errors += 1
+        }
+    }
+    if !failed && r.nested_errors > before { r.ok_wrappers_with_errors += 1 }
+}
+
+pub fn Scan.result(mut scan: Scan, msg: std.json.DocNode) {
+    let name = text(msg, "toolName")
+    if name.is_empty() { scan.invalid(); return }
+    let .Some(flag) = msg.get("isError") else { scan.invalid(); return }
+    let .Some(failed) = flag.as_bool() else { scan.invalid(); return }
+    if name == "codemode" {
+        scan.report.wrapper(msg, failed)
+    } else {
+        scan.report.calls += 1
+        if failed { scan.report.errors += 1 }
+    }
+    let cut = truncated(msg)
+    if cut { scan.report.truncated_results += 1 }
+    let .Some(call) = scan.pending.remove(text(msg, "toolCallId")) else {
+        scan.report.unmatched_results += 1
+        scan.boundary()
+        return
+    }
+    if name != call.name { scan.invalid(); return }
+    if cut && name == "bash" {
+        if msg.get("details") is .Some(details) {
+            scan.watch(text(details, "fullOutputPath"), .Saved)
+        }
+    }
+    if call.path.is_empty() { return }
+    // A later successful edit is a recovery candidate, not proof of intent.
+    if name == "edit" && !scan.ambiguous.contains(call.path) {
+        if failed {
+            if scan.failed_edits.len() >= MAX_TRACKED { scan.invalid(); return }
+            if scan.failed_edits.insert(call.path.clone()) { scan.report.failed_edit_episodes += 1 }
+            else { scan.report.repeated_edit_errors += 1 }
+        } else if scan.failed_edits.remove(call.path) {
+            scan.report.later_edit_ok += 1
+        }
+    }
+    if failed { return }
+    let feedback = if name == "edit" { classify(msg) }
+        else if name == "read" && cut { Feedback.Truncated }
+        else { return }
+    scan.watch(call.path, feedback)
+}
+
+pub fn Scan.watch(mut scan: Scan, path: str, feedback: Feedback) {
+    if path.is_empty() { return }
+    if path.len() > 4096 || scan.watching.len() >= MAX_TRACKED { scan.invalid(); return }
+    scan.report.mark(feedback, "")
+    scan.watching.insert(path.clone(), feedback)
+}

@@ -35,6 +35,8 @@ The remaining commands and field definitions apply only to Pi.
 
 ## Local Pi session analysis
 
+For direct edit follow-ups, truncation and nested error counts on one
+selected log, use the [Blood feedback report](trajectories.md#local-pi-feedback-report).
 For historical Pi questions use the bundled `scripts/sessions.py` with
 Python 3.10+ (standard library, read-only). Resolve its absolute path from
 the loaded skill directory; run from the target project, not the skill

@@ -108,6 +108,11 @@ locally with Python 3.10+ and no dependencies. To try it from a checkout,
 run `python3 skills/harness-audit/scripts/sessions.py --help`. Run its isolated
 tests with `python3 tests/test_sessions.py`.
 
+For a single Pi trace, the optional [Blood feedback report](skills/harness-audit/references/trajectories.md#local-pi-feedback-report)
+counts follow-up reads, failed edit episodes and nested errors without
+printing session content. With Blood 0.0.25, Python 3.10+ and jq, run
+`sh tests/harness-feedback.sh` to compare shared counters on a synthetic log.
+
 The `harness-eval` trial runner needs Git, POSIX `sh`, `jq` 1.6+ and `perl`. Check its
 adapters offline with `sh skills/harness-eval/scripts/selftest`.
 
