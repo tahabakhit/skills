@@ -1,6 +1,6 @@
 # Pi extensions
 
-Checked against Pi 1.10 docs. APIs move: before implementing, open the installed
+Feedback and path notes checked against Pi 1.12.0; other notes date to Pi 1.10. APIs move: before implementing, open the installed
 package's `docs/extensions.md` and `examples/extensions/` (find the package from
 `which pi` or the global npm root) and confirm anything below you rely on.
 
@@ -34,9 +34,24 @@ package's `docs/extensions.md` and `examples/extensions/` (find the package from
 - Calls from one assistant message run in parallel. Tools that edit files should wrap
   the whole read-modify-write in `withFileMutationQueue(absolutePath, …)`; tools with
   shared in-memory state can set `executionMode: "sequential"`.
-- Normalise a leading `@` on path arguments; some models add it.
+- Preserve literal paths, including a leading `@`. Stripping it can redirect
+  a write from `@types/` to `types/` ([Pi 1.11 fix](https://github.com/earendil-works/pi/issues/12758)).
 - Registering a tool named like a built-in (`read`, `bash`, `edit`, `write`, `grep`,
   `find`, `ls`) silently replaces the built-in.
+
+## Change feedback without replacing execution
+
+For model-facing feedback, prefer a narrow [tool_result hook](https://github.com/earendil-works/pi/blob/v1.12.0/packages/coding-agent/docs/extensions.md#tool_result).
+For display-only changes use a renderer. Check the actual tool owner: a
+registration conflict can leave a replacement prompt describing stock tools.
+
+Pi's edit tool already computes `details.diff`. Check what reached `content`
+before adding a bounded excerpt. Withhold sensitive context. Never change
+an error to success or run the mutation again to reconstruct feedback.
+Replacing `content` without `structuredContent` drops the structured result.
+Preserve the matching value explicitly or leave that result alone. Check
+both direct and nested calls: codemode Bash can resolve with a nonzero
+`exit_code` even though the script succeeds.
 
 ## Exposure and loadout
 

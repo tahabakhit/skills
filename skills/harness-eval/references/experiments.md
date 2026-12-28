@@ -46,6 +46,20 @@ cannot establish compliance with a required path constraint.
   Check completion, final arguments and usage once, then compare live only
   with authorization. Replay alone proves parser compatibility, not behavior.
 
+## Isolate a tool-feedback change
+
+First freeze the tool set. Changing tool availability and result content
+together cannot tell you which helped. Check both the direct result and
+what a script receives. Use these offline controls before any model run:
+
+| Fixture | Required observation | Reject if |
+| --- | --- | --- |
+| Two replacements, second stale | No write on atomic rejection; rerun with valid inputs changes both | Unrelated lines or line endings change |
+| One edit plus an already issued read | Only a subsequent decision can be attributed to the result | Same-batch read counted as a follow-up |
+| Build with first failure in the middle of progress redraws | Diagnostic inline or recoverable by an explicit handle | Final success-looking line hides nonzero exit |
+| Successful wrapper with one failed command | Inner status and successful sibling both recoverable | Wrapper success treated as proof all checks passed |
+| Timeout after a write with an unrelated service running | Check state before retry; service still responds | Duplicate write or unrelated process killed |
+
 ## Compare like attempts
 
 Declare whether the task gets one attempt, must succeed every time or
