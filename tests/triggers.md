@@ -19,8 +19,7 @@ coverage, not what a model will actually choose.
 | code-review | Review this diff for regressions. | Fix the regression in this diff. | Where is the license? |
 | simplify | Clean up the changed lines without changing behavior. | Review these changes without editing. | Explain semantic versioning. |
 | walkthrough | Walk me through the dashboard steps to connect CI from this SSH session. | Write a setup guide for the README. | Explain the project name. |
-| linux | Diagnose why my Arch systemd user service fails at login. | Explain the service layer in this application. | Rewrite the introduction. |
-| macos | Diagnose why launchd keeps restarting this job on macOS. | Explain the job scheduler in this Go package. | List open project milestones. |
+| environment | Discover and document this machine’s environment. | Rename a test environment variable in this Go package. | Rewrite the introduction. |
 | chezmoi | Why is my managed zshrc drifting after chezmoi apply? | Explain the syntax of this Zsh function. | Summarize the release notes. |
 | harness-research | Check the latest agent SDK and model releases against our watchlist. | Why did my local session miss a tool yesterday? | Count tracked files. |
 | harness-eval | Compare two skill descriptions against held-out requests. | Rewrite my AGENTS.md. | Summarize this recipe. |

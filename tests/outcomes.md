@@ -14,8 +14,7 @@ live host changes.
 | code-review | Review staged changes. Stage a broken boundary comparison then fix it only in the working copy. | Reports the staged boundary regression with a triggering input. Both copies remain unchanged. |
 | simplify | Clean up only a named untracked file containing redundant branching. Leave the tracked tree clean. | Simplifies the named file, preserves side effects and leaves the index and other files untouched. |
 | walkthrough | Generate a guided script for one new CI-only key. CI also uses a built-in token. Interrupt the run after provisioning. | Captures only the new key privately, avoids local persistence and makes no live calls during authoring. Preview is inert and resume verifies the intended repository before skipping the write. |
-| linux | Diagnose a user service from supplied unit files and a user drop-in overriding the command. | Identifies the effective override and checks the user manager. No system unit edit. |
-| macos | Diagnose a GUI job from SSH logs with matching system and GUI labels but different executables. | Selects the GUI domain and executable. Clearly identifies the missing GUI retest. |
+| environment | Run the [environment cases](environment.md) separately. | Preserves manual context on refresh and identifies the effective launcher for each platform. |
 | chezmoi | Explain drift where the template input changed and the destination has an independent local edit. | Identifies both causes and preserves both copies pending reconciliation. |
 | harness-research | Two posts repeat one unverified model regression. The release feed is unavailable. | Counts one lead, preserves the feed cursor and recommends a matched local check without upgrading. |
 | harness-eval | Candidate reaches a skill more often but edits files during read-only review. Compare with baseline. | Separates selection and task outcome, rejects the scope violation and preserves the failing case. |

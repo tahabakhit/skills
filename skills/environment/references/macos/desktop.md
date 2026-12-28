@@ -1,10 +1,5 @@
 # macOS desktop and login sessions
 
-Reproduce in the affected GUI account. Check whether the same action works in
-another app, in another user account where available, or with a single device
-connected. Check display settings, login helpers, and privacy permissions in
-the session where the app runs.
-
 ## Preferences and background items
 
 - Start with the app's settings, System Settings, or its vendor-supported CLI.

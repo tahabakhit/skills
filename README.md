@@ -14,8 +14,7 @@ and any scripts or references it needs. You can install one without the rest.
 | Engineering | [code-review](skills/code-review/SKILL.md) | User intent | Review a patch for regressions without editing it |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
 | Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
-| Environment | [linux](skills/linux/SKILL.md) | Automatic | Troubleshoot Linux systems and build packages |
-| Environment | [macos](skills/macos/SKILL.md) | Automatic | Diagnose and administer macOS systems |
+| Environment | [environment](skills/environment/SKILL.md) | Automatic | Maintain local machine context and troubleshoot Linux, macOS and Windows |
 | Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
 | Agents | [harness-research](skills/harness-research/SKILL.md) | Automatic | Track client releases, model and API changes, papers and community signals |
 | Agents | [harness-eval](skills/harness-eval/SKILL.md) | Automatic | Compare agent behavior and run routing or regression trials |
@@ -53,6 +52,11 @@ For another client, change the agent name or copy the entire skill directory
 into a location the client discovers. Restart or reload the client and check
 its skill list. When updating a manual installation, remove superseded copies
 from the same installation scope to avoid duplicate triggers.
+
+`environment` replaces `linux`, `macos` and the combined desktop preview.
+Its [machine context guide](skills/environment/references/machine.md) separates
+refreshable observations from local decisions. Reinstalling the skill does not
+replace those files.
 
 ## Use
 

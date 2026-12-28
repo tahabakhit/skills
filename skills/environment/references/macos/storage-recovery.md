@@ -24,9 +24,6 @@ recovery action supported by the evidence.
   encryption matters, `fdesetup status` shows FileVault state. Verify
   recovery-key access without collecting or exposing keys. [Time Machine](https://support.apple.com/en-gb/104984)
 
-Use the `backup-restore` skill for backup coverage, integrity checks, and
-scoped restore drills.
-
 ## Boot and disk recovery
 
 - Classify the failure as a login problem, a startup problem, a missing

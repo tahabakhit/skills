@@ -1,10 +1,5 @@
 # macOS networking
 
-Start with the destination and affected app. Determine whether the failure is
-at the interface, route, DNS resolver, proxy, TLS, or application layer. Compare
-the same destination on the affected network and VPN state. Capture the service
-order, route and active policy before proposing a change.
-
 ## Interfaces, routes and ports
 
 - Use `networksetup -listnetworkserviceorder` to map service names to devices.

@@ -1,11 +1,5 @@
 # macOS host administration
 
-Record the failing action and time first. Use `sw_vers` for the release and
-build, `sysctl -n hw.model` when model differences matter, and `id` for the
-current account. Identify the original process or login context before
-comparing environments. Collect individual facts instead of a full hardware
-report or an environment dump.
-
 ## launchd jobs
 
 Identify the job label, execution user, owner and domain. Jobs in
