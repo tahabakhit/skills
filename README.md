@@ -19,8 +19,7 @@ you need.
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
 | Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
-| Environment | [environment](skills/environment/SKILL.md) | Automatic | Maintain local machine context and troubleshoot Linux, macOS and Windows |
-| Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
+| Environment | [environment](skills/environment/SKILL.md) | Automatic | Manage dotfiles with chezmoi, maintain machine context and troubleshoot Linux, macOS and Windows |
 | Agents | [harness-research](skills/harness-research/SKILL.md) | Automatic | Monitor agent releases and survey studies and field reports |
 | Agents | [harness-eval](skills/harness-eval/SKILL.md) | Automatic | Compare agent behavior and run routing or regression trials |
 | Agents | [harness-design](skills/harness-design/SKILL.md) | Automatic | Design agent tools, extensions, memory, delegation and rollouts |
@@ -65,10 +64,12 @@ into a location the client discovers. Restart or reload the client and check
 its skill list. When updating a manual installation, remove superseded copies
 from the same installation scope to avoid duplicate triggers.
 
-`environment` replaces `linux`, `macos` and the combined desktop preview.
-Its [machine context guide](skills/environment/references/machine.md) separates
-refreshable observations from local decisions. Reinstalling the skill does not
-replace those files.
+`environment` replaces `chezmoi`, `linux`, `macos` and the combined desktop
+preview. For managed dotfiles, use [the chezmoi section](skills/environment/SKILL.md#chezmoi)
+or switch saved Pi commands from `/skill:chezmoi` to `/skill:environment`.
+Verify the new entry point before removing the old installation. The
+[machine context guide](skills/environment/references/machine.md) keeps local
+notes separate from template data. Neither requires the other.
 
 ## Use
 
@@ -95,6 +96,7 @@ Pi examples:
 /skill:harness-design Design a retry-safe tool for publishing exports.
 /skill:harness-audit Which tools failed most in this project over the last 7 days?
 /skill:harness-write Tighten this AGENTS.md so the agent stops skipping the test step.
+/skill:environment Explain why my managed shell config drifts. Do not apply changes.
 /skill:walkthrough Walk me through setting up OAuth from an SSH session.
 /skill:architecture Trace retry handling across the CLI and scheduler.
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
@@ -158,7 +160,8 @@ notices in each skill directory.
 Use the [skill audit](skills/harness-audit/references/skill-audit.md) to diagnose
 selection and execution separately. Pair the [trigger cases](tests/triggers.md)
 with [outcome checks](tests/outcomes.md). Run the offline suite with
-`python3 -B -m unittest discover -s tests`.
+`python3 -B -m unittest discover -s tests`. The optional template check uses
+chezmoi on PATH and skips when it is unavailable.
 
 See the [catalog review](docs/catalog-review.md) for the current priorities
 and earlier decisions, and the [harness migration guide](docs/audit.md) for
