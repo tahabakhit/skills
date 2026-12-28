@@ -1,1 +1,3 @@
-{"type":"tool_execution_start","toolName":"bash","args":{"command":"cat /tmp/skill-spike/proj/.claude/skills/zebra-ledger/SKILL.md","timeout":null}}
+{"type":"tool_execution_start","toolCallId":"a","toolName":"bash","args":{"command":"cat /tmp/skill-spike/proj/.claude/skills/zebra-ledger/SKILL.md"}}
+{"type":"tool_execution_end","toolCallId":"a","isError":false}
+{"type":"agent_end"}

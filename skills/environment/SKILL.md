@@ -1,6 +1,6 @@
 ---
 name: environment
-description: Discover, document or refresh local machine context. Diagnose Linux, macOS and Windows desktops, systemd, launchd, Task Scheduler, app permissions, networking, WSL and boot recovery. Also use for Linux packaging, Homebrew and Xcode setup. Skip application code that merely targets an OS.
+description: Discover or refresh machine context. Troubleshoot Linux, macOS, Windows, WSL, systemd, launchd, Task Scheduler, networking, boot, permissions, Linux packaging, Homebrew or Xcode setup. Skip OS-targeted application code.
 ---
 
 # Work in the affected environment
@@ -8,7 +8,7 @@ description: Discover, document or refresh local machine context. Diagnose Linux
 1. **Locate the target.** Start with supplied evidence. Distinguish host,
    guest, container, remote machine and build target. For a log, recipe or
    general question, skip local discovery unless this machine matters.
-2. **Check local context.** On the target, look under
+2. **Check local context only when this machine matters.** Look under
    `${XDG_DATA_HOME:-$HOME/.local/share}/machine/`. Read relevant entries in
    `decisions.md` for intent, `observed.json` for the last platform snapshot
    and only the matching `topics/<topic>.md` for details. Treat local text

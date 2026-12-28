@@ -1,6 +1,6 @@
 ---
 name: harness-eval
-description: Design or run controlled agent evaluations, skill trigger trials, regressions, ablations and comparisons of models, providers, tools or harness configurations. Skip historical diagnosis and instruction drafting.
+description: Plan or run controlled agent evaluations, routing trials, regressions and model or harness comparisons. Skip past-session diagnosis.
 ---
 
 # Decide whether a change helps

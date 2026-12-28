@@ -78,7 +78,7 @@ python3 "$s" summary --by session --limit 5
 python3 "$s" tools --since 3d --errors-only
 python3 "$s" volume --since 7d
 python3 "$s" skills
-python3 "$s" routing "review" --skill code-review
+python3 "$s" routing "simplify" --skill simplify
 python3 "$s" corrections --since 14d --limit 5
 python3 "$s" prompts --since 1d --text
 python3 "$s" search "rate limit" --role user

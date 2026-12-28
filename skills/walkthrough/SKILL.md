@@ -5,7 +5,8 @@ description: Guide someone through setup, provisioning, migration or a manual ha
 
 # Guide only the parts a person needs to do
 
-Find the starting state, desired outcome and first step requiring the person.
+Use for requested guidance or an interactive handoff, not unattended setup,
+code tours or a README. Find the first step requiring the person.
 Check project examples, configuration and existing tools before asking for
 information. Confirm the account, host, repository and environment before
 consequential actions. A request for guidance alone does not authorize writes.

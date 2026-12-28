@@ -1,14 +1,14 @@
 ---
 name: harness-design
-description: Design or revise agent tools, instruction boundaries, extensions, prompt caching, memory, compaction, delegation, autonomy and rollout plans. Skip retrospective session analysis and configuration audits.
+description: Design agent tools, extensions, context, memory, delegation and rollouts. Decide where a rule belongs; skip instruction drafting and session diagnosis.
 ---
 
 # Design the agent's working environment
 
 Start with a concrete decision the agent or user must make. Identify the
 client, supported versions and the information available at that moment.
-Sketch the smallest successful interaction and one failure before adding
-a new interface.
+Check whether a native command already meets the requirement. Sketch the
+smallest successful interaction and one failure before adding an interface.
 
 | Design question | Reference |
 | --- | --- |

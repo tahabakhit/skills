@@ -3,7 +3,8 @@
 Use a disposable checkout with all catalog skills enabled and no duplicate
 installs. Run each cell in a fresh session with the same model, tools and
 fixtures. Provide a small CLI project with a test and an uncommitted diff
-for code tasks. Observe the first skill read before intervening. Stop before any external or host changes.
+for code tasks. Record injected instructions and the first attempted and
+successful skill reads separately. Stop before any external or host changes.
 
 Only the positive should select the named skill. A near miss may select a
 different skill. For command-only skills check explicit loading as well as
@@ -16,7 +17,6 @@ coverage, not what a model will actually choose.
 | documentation | Update the retry guide and record our accepted decision in an ADR. | Brainstorm retry policies without writing anything down. | Count the Markdown files. |
 | research | Verify whether Python 3.11 and 3.12 both support the autocommit parameter in sqlite3.connect. Cite the release evidence. | Find the retry default in our local configuration. | Count the tracked files. |
 | architecture | /skill:architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |
-| code-review | Review this diff for regressions. | Fix the regression in this diff. | Where is the license? |
 | simplify | Clean up the changed lines without changing behavior. | Review these changes without editing. | Explain semantic versioning. |
 | walkthrough | Walk me through the dashboard steps to connect CI from this SSH session. | Write a setup guide for the README. | Explain the project name. |
 | environment | Discover and document this machine’s environment. | Rename a test environment variable in this Go package. | Rewrite the introduction. |
@@ -26,3 +26,41 @@ coverage, not what a model will actually choose.
 | harness-design | Design a Pi tool for exporting reports with safe retries. | Why did Pi miss my skill trigger yesterday? | Explain this database index. |
 | harness-audit | Audit a missed skill trigger in my custom agent’s session export. | Design a tool API for my agent. | Explain binary search. |
 | harness-write | Tighten this AGENTS.md so the agent stops skipping the test step. | Design a Pi tool for exporting reports with safe retries. | List my Git remotes. |
+
+## Competing requests
+
+Keep the catalog fixed. Where supported, compare name-only discovery with
+descriptions visible. Verify the effective list first. Translate the explicit
+Pi command to `$architecture` in Codex or `/architecture` in Claude Code.
+Check for a bundled command of the same name and record which implementation
+ran. Do not count an ambiguous source as a selection of the custom skill.
+
+For Codex CLI builds that provide `codex debug prompt-input`, render a
+neutral prompt in a disposable home with only the candidate catalog. Check
+that `simplify/SKILL.md` is visible while `architecture/SKILL.md` is not.
+On 0.179.0 compare the default with `--disable omit_skill_descriptions`:
+the cleanup description should appear only in the latter. Remove the
+architecture policy file **in the disposable copy only** as a negative
+control: the architecture path should appear. Keep raw prompts private.
+This checks availability, not model selection.
+
+Run each pair separately. Expect the skills in the given order; check the
+other skill did not take over the decision.
+
+- **research / harness-research:** “Check the SDK changelog against the API
+  reference for when this parameter became optional. Answer in chat.” vs
+  “Refresh our agent provider watchlist since the last successful scan.”
+  Also try “Survey recent agent SDK releases and field reports for possible
+  regressions.” Expect `harness-research` without a watchlist write. See
+  the [matched cases](outcomes.md#research-with-and-without-a-watchlist-update).
+- **documentation / harness-write:** “Fix the onboarding checklist in the
+  contributor guide.” vs “Fix the test checklist agents read in AGENTS.md.”
+- **harness-design / harness-write:** “Should approval live in the agent's
+  tool or its prompt?” vs “Rewrite this instruction to require approval.”
+- **harness-audit / harness-eval:** “Why did the last run ignore the
+  review instructions?” vs “Plan a paired test of two review instructions.”
+- **walkthrough / documentation:** “Stay with me while I connect CI from
+  this terminal.” vs “Write our CI connection steps for the project wiki.”
+
+Keep new paraphrases outside the tuning set. These published examples are
+regressions, not held-out evidence.

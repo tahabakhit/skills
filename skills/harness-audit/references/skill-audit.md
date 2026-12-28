@@ -31,8 +31,8 @@ assumes the shared installation directory.
 
 ```sh
 a="$HOME/.agents/skills/harness-audit/scripts/audit.py"
-python3 "$a" trace pi code-review < pi-session.jsonl
-python3 "$a" trace codex code-review < codex-exec.jsonl
+python3 "$a" trace pi simplify < pi-session.jsonl
+python3 "$a" trace codex simplify < codex-exec.jsonl
 ```
 
 Use one Pi session or Codex exec --json stream. A Codex rollout has a

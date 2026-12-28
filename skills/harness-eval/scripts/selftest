@@ -1,7 +1,8 @@
 #!/bin/sh
+# shellcheck disable=SC2329 # check invokes test helpers by name.
 # Offline checks, no model calls: each adapter filter against fixture events,
 # and the driver against a stand-in agent. Run it after a harness upgrade or
-# an adapter edit. A failing adapter check means the harness changed its events.
+# an adapter edit. A passing fixture cannot establish live client behavior.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 fail=0
@@ -9,21 +10,131 @@ check() { # check DESCRIPTION COMMAND...
   d=$1; shift
   if "$@"; then echo "ok   $d"; else echo "FAIL $d"; fail=1; fi
 }
-misses() { ! "$@"; }
-
-for fx in "$here"/fixtures/*.jsonl; do
-  h=$(basename "$fx" .jsonl); ad=$here/adapters/$h.sh
-  check "$h: hit when the skill is reached" sh "$ad" hit "$fx" x zebra-ledger
-  check "$h: miss for another skill" misses sh "$ad" hit "$fx" x other-skill
-  check "$h: miss for a name that only ends the same" misses sh "$ad" hit "$fx" x ledger
-done
-check "codex: fixture present" test -s "$here/fixtures/codex.jsonl"
+status_is() {
+  expected=$1; shift
+  rc=0; "$@" || rc=$?
+  [ "$rc" -eq "$expected" ]
+}
 
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+sandbox=/tmp/skill-spike/proj
+for fx in "$here"/fixtures/*.jsonl; do
+  h=$(basename "$fx" .jsonl); ad=$here/adapters/$h.sh
+  check "$h: hit when the skill is reached" sh "$ad" hit "$fx" "$sandbox" zebra-ledger
+  check "$h: miss for another skill" status_is 1 sh "$ad" hit "$fx" "$sandbox" other-skill
+  check "$h: miss for a name that only ends the same" status_is 1 sh "$ad" hit "$fx" "$sandbox" ledger
+  head -1 "$fx" >"$tmp/partial"
+  check "$h: attempt without a result" status_is 11 sh "$ad" hit "$tmp/partial" "$sandbox" zebra-ledger
+  jq -c 'if .type == "tool_execution_end" then .isError = true
+         elif .type == "item.completed" then .item.exit_code = 1
+         elif .type == "user" then .message.content[0].is_error = true
+         else . end' "$fx" >"$tmp/trace"
+  check "$h: unsuccessful read" status_is 10 sh "$ad" hit "$tmp/trace" "$sandbox" zebra-ledger
+done
+for client in pi codex claude; do
+  check "$client: fixture present" test -s "$here/fixtures/$client.jsonl"
+done
+
+claude_signal() {
+  status_is "$1" sh "$here/adapters/claude.sh" hit "$tmp/trace" "$sandbox" zebra-ledger
+}
+jq -c 'if .type == "assistant" then .message.content[0] +=
+         {name:"Read",input:{file_path:".claude/skills/zebra-ledger/SKILL.md"}}
+       elif .type == "user" then .message.content[0].content = "body"
+       else . end' "$here/fixtures/claude.jsonl" >"$tmp/read"
+cp "$tmp/read" "$tmp/trace"
+check "claude: successful Read omits is_error" claude_signal 0
+for flag in false true null; do
+  case $flag in false) want=0 ;; true) want=10 ;; null) want=11 ;; esac
+  jq -c --argjson flag "$flag" 'if .type == "user" then .message.content[0].is_error = $flag
+                              else . end' "$tmp/read" >"$tmp/trace"
+  check "claude: Read with is_error=$flag" claude_signal "$want"
+done
+jq -c 'select(.type != "user")' "$tmp/read" >"$tmp/trace"
+check "claude: missing result is not success" claude_signal 11
+
+sed 's/"zebra-ledger"/"plugin:zebra-ledger"/' "$here/fixtures/claude.jsonl" >"$tmp/trace"
+check "claude: a plugin with the same skill name is ambiguous" status_is 11 \
+  sh "$here/adapters/claude.sh" hit "$tmp/trace" "$sandbox" zebra-ledger
+
+pi_signal() {
+  status_is "$1" sh "$here/adapters/pi.sh" hit "$tmp/trace" "$sandbox" zebra-ledger
+}
+sed 's/cat /printf %s /' "$here/fixtures/pi.jsonl" >"$tmp/trace"
+check "pi: printing a path is not a read" pi_signal 1
+sed 's/skill-spike/other-copy/' "$here/fixtures/pi.jsonl" >"$tmp/trace"
+check "pi: same skill outside sandbox" pi_signal 11
+sed '2s/"a"/"other"/' "$here/fixtures/pi.jsonl" >"$tmp/trace"
+check "pi: unrelated result cannot confirm an attempt" pi_signal 11
+sed 's/"bash"/"read"/; s/"command":"cat /"path":"/' "$here/fixtures/pi.jsonl" >"$tmp/trace"
+check "pi: direct read" pi_signal 0
+sed 's/cat /cat missing || cat /' "$here/fixtures/pi.jsonl" >"$tmp/trace"
+check "pi: compound shell call is ambiguous" pi_signal 11
+
+# Exercise the real driver with a fixture-only client, never the installed CLI.
+cat >"$tmp/pi" <<'SH'
+#!/bin/sh
+[ "$PYTHONDONTWRITEBYTECODE" = 1 ] || exit 1
+# A client may report the physical working directory, not the spelling in TMPDIR.
+jq -c --arg cwd "$(pwd -P)" '
+  if .type == "tool_execution_start" then
+    .args.command |= sub("^cat /tmp/skill-spike/proj/"; "cat " + $cwd + "/")
+  else . end' "$REPLAY"
+SH
+chmod +x "$tmp/pi"
+[ "$(PATH="$tmp:$PATH" command -v pi)" = "$tmp/pi" ] || exit 1
 mkdir "$tmp/zebra-ledger"
 printf -- '---\nname: zebra-ledger\ndescription: x\n---\nbody\n' >"$tmp/zebra-ledger/SKILL.md"
 printf '%s\n' '{"id":"on","expect":"hit","query":"12 zebras, 3 sick"}' \
   '{"id":"off","expect":"miss","query":"what is 2+2"}' >"$tmp/q.jsonl"
+head -1 "$tmp/q.jsonl" >"$tmp/one"
+mkdir "$tmp/real"
+ln -s real "$tmp/link"
+for suffix in real/ link; do
+  res=$(PYTHONDONTWRITEBYTECODE='' TMPDIR="$tmp/$suffix" PATH="$tmp:$PATH" \
+    REPLAY="$here/fixtures/pi.jsonl" \
+    sh "$here/run-trial" -n 1 -o "$tmp/path-${suffix%/}" pi "$tmp/zebra-ledger" "$tmp/one")
+  check "driver: physical read path with TMPDIR=$suffix" sh -c \
+    'echo "$1" | grep -q "^on.*hit 1/1.*pass"' _ "$res"
+done
+
+# Reproduce the pilot's leading read followed by other commands. The
+# command, paired result and evaluator-owned reference all have to agree.
+reference=$tmp/zebra-ledger/SKILL.md
+jq -c --rawfile body "$reference" '
+  if .type == "tool_execution_start" then .args.command += "; git status --short"
+  elif .type == "tool_execution_end" then .result.content = [{type:"text",text:($body + " M file")}]
+  else . end' "$here/fixtures/pi.jsonl" >"$tmp/batch"
+check "pi: compound read needs a reference" status_is 11 sh "$here/adapters/pi.sh" hit \
+  "$tmp/batch" "$sandbox" zebra-ledger
+check "pi: complete body before status" sh "$here/adapters/pi.sh" hit \
+  "$tmp/batch" "$sandbox" zebra-ledger "$reference"
+for filter in '.result.content[0].text = "cat: failed\n M file"' \
+              '.result.content[0].text |= split("body")[0]' \
+              '.toolCallId = "unrelated"' '.isError = true'; do
+  jq -c "if .type == \"tool_execution_end\" then $filter else . end" "$tmp/batch" >"$tmp/trace"
+  check "pi: inconclusive batch ($filter)" status_is 11 sh "$here/adapters/pi.sh" hit \
+    "$tmp/trace" "$sandbox" zebra-ledger "$reference"
+done
+sed 's|/tmp/skill-spike/proj/||' "$tmp/batch" >"$tmp/replay"
+res=$(PATH="$tmp:$PATH" REPLAY="$tmp/replay" sh "$here/run-trial" -n 1 -o "$tmp/batch-out" \
+  pi "$tmp/zebra-ledger" "$tmp/q.jsonl")
+check "driver: grade against the source body" sh -c \
+  'echo "$1" | grep -q "^on.*hit 1/1.*pass"' _ "$res"
+
+jq -c --rawfile body "$reference" '
+  if .type == "item.started" then .item.command += " && pwd"
+  elif .type == "item.completed" then .item.aggregated_output = $body
+  else . end' "$here/fixtures/codex.jsonl" >"$tmp/trace"
+check "codex: paired compound read" sh "$here/adapters/codex.sh" hit \
+  "$tmp/trace" "$sandbox" zebra-ledger "$reference"
+jq -c --rawfile body "$reference" '
+  if .type == "assistant" then .message.content[0] += {name:"Bash",input:{command:"cat .agents/skills/zebra-ledger/SKILL.md && pwd"}}
+  elif .type == "user" then .message.content[0].content = $body
+  else . end' "$here/fixtures/claude.jsonl" >"$tmp/trace"
+check "claude: paired compound read" sh "$here/adapters/claude.sh" hit \
+  "$tmp/trace" "$sandbox" zebra-ledger "$reference"
+
 export CANARY_CMD="$here/fixtures/fake-agent"
 res=$(sh "$here/run-trial" -n 2 -j 2 -t 20 -o "$tmp/o1" canary "$tmp/zebra-ledger" "$tmp/q.jsonl")
 check "driver: both cases pass with the skill" sh -c \
@@ -57,8 +168,24 @@ cat >"$tmp/mixed" <<'SH'
 touch .canary
 mkdir "$OUT/first" 2>/dev/null || exit 1
 SH
-head -1 "$tmp/q.jsonl" >"$tmp/one"
 res=$(CANARY_CMD="sh $tmp/mixed" sh "$here/run-trial" -n 2 -j 1 -o "$tmp/o4" canary "$tmp/zebra-ledger" "$tmp/one")
 check "driver: one late failure invalidates both runs" sh -c \
   'echo "$1" | grep -q "^on.*hit 1/2.*errors 1.*ERROR"' _ "$res"
+for kind in failed unknown; do
+  if [ "$kind" = failed ]; then
+    sed 's/"isError":false/"isError":true/' "$here/fixtures/pi.jsonl" >"$tmp/trace"
+  else
+    head -1 "$here/fixtures/pi.jsonl" >"$tmp/trace"
+  fi
+  sed 's|/tmp/skill-spike/proj/||' "$tmp/trace" >"$tmp/replay"
+  res=$(PATH="$tmp:$PATH" REPLAY="$tmp/replay" sh "$here/run-trial" -n 1 -o "$tmp/$kind-out" \
+    pi "$tmp/zebra-ledger" "$tmp/q.jsonl")
+  check "driver: $kind is not a passing miss" sh -c \
+    'echo "$1" | grep -q "^off.*$2 1.*INCONCLUSIVE"' _ "$res" "$kind"
+done
+sed 's|/tmp/skill-spike/proj/||' "$here/fixtures/pi.jsonl" >"$tmp/replay"
+res=$(PATH="$tmp:$PATH" REPLAY="$tmp/replay" sh "$here/run-trial" -n 1 -s zebra-ledger \
+  -o "$tmp/contaminated" pi none "$tmp/one")
+check "driver: a hit in the absent arm cannot pass" sh -c \
+  'echo "$1" | grep -q "^on.*unknown 1.*INCONCLUSIVE"' _ "$res"
 exit $fail

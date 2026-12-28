@@ -25,7 +25,6 @@ Compare per-model outcomes against the exact baseline version. A bundle
 of prompt and tool changes does not establish which change helped.
 Pick one mechanism and a held-out local task that could disprove it.
 
-Use the general research skill when available for deeper source verification.
 Prefer release artifacts for what shipped, specifications for intended
 behavior and matched local observations for actual behavior. Mark anecdotal
 reports as leads. If reports disagree, check versions, defaults and rollout

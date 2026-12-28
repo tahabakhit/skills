@@ -1,45 +1,41 @@
 # Write a skill
 
-A skill is a document with a trigger. The description is always loaded and
-decides when the body is read, so write it as a pointer: what the skill does,
-then the cases that should open it.
+Choose a name that identifies the task even without a description. Compare it
+with neighboring skills and native commands. Use the description to state
+when to open the skill and distinguish the nearest competing task. Put any
+constraint that matters after selection in the body too.
 
 ## Invocation
 
-| Mode | Frontmatter | Cost | Choose it when |
-| --- | --- | --- | --- |
-| Automatic | A description that lists triggers | The description is loaded on every turn | The agent, or another skill, must reach it unprompted |
-| User intent | A description that waits for a plain request | Same | A request in plain language should open it, and routine tasks should not |
-| Command-only | `disable-model-invocation: true` | None | Only you start it. You must remember that it exists. |
+- **Automatic:** the task itself calls for the procedure.
+- **User intent:** wait for a request in plain language. This is a behavior,
+  not a client setting. Say what counts as a request in the body so that a
+  mistaken selection doesn't authorize edits.
+- **Command-only:** require explicit invocation. Set the client's policy,
+  then check both the command and the same request without the command.
 
-A command-only skill has no model-facing description, so write one line for
-people. Several command-only skills are too many to remember: add one
-command-only router that names the others and says when to use each. It can
-only hint, because nothing but a person can start them.
+Inspect the actual client version, profile and visible catalog. For example:
 
-## Limits
+- Pi advertises names and descriptions. `disable-model-invocation: true`
+  in frontmatter keeps `/skill:name` available without advertising the skill.
+- [Claude Code](https://code.claude.com/docs/en/skills) supports the same
+  field and `/name`. Check bundled names, overrides and listing limits.
+- [Codex CLI](https://learn.chatgpt.com/docs/build-skills) defaults to names
+  and locations without descriptions starting in 0.176.0. For explicit
+  `$name` only, set `policy.allow_implicit_invocation` to `false` in
+  `agents/openai.yaml` as nested YAML, not a frontmatter key.
 
-These are Anthropic's published limits for Claude. Other clients may differ,
-so staying inside them keeps a skill portable.
+Do not rely on discovery settings to enforce permissions. Verify the selected
+copy, not just whether the name appears. A same-named bundled command can
+change what a baseline without the custom skill does.
 
-| Item | Limit |
-| --- | --- |
-| `name` | 64 characters or fewer: lowercase letters, digits and hyphens |
-| `description` | 1,024 characters or fewer, no XML tags, says what and when |
-| `SKILL.md` body | Under 500 lines |
-| Reference files | Linked from `SKILL.md`, one level deep, because an agent may read only the top of a file reached through another file |
-| Reference over 100 lines | Starts with a contents list |
-| Extra files | No README, CHANGELOG or install notes inside a skill |
+## Packaging
 
-## Splitting
+Follow the [Agent Skills specification](https://agentskills.io/specification).
+Match the directory and `name` (up to 64 lowercase letters, digits and
+single internal hyphens). Keep `description` within 1,024 characters.
+Keep the procedure in `SKILL.md`; link optional references directly and
+resolve scripts relative to the skill. Test a standalone copy.
 
-- By sequence: split when the steps that come later pull the agent away from
-  the current one. Hiding them works only across a real context boundary,
-  such as a handoff or a subagent.
-- By invocation: split off an Automatic skill only when it needs a trigger
-  word of its own or another skill must reach it. It adds one always-loaded
-  description.
-
-Reference that two command-only skills both need cannot live in either one,
-because neither can start the other. Put it in a plain file and point to it,
-or make it an Automatic skill.
+Split when tasks need different triggers or permissions. If the decision
+is the same but only a few cases need more detail, use a reference instead.

@@ -123,12 +123,12 @@ class Sessions(unittest.TestCase):
         self.assertNotIn("private", str(self.run_cli("prompts", "--text")))
 
     def test_routing_matches_only_the_prompt_before_a_load(self):
-        self.session(message("user", "Review my branch"),
+        self.session(message("user", "Simplify my diff"),
                      message("toolResult", toolName="codemode", details={"calls": [
-                         dict(name="read", status="ok", args={"path": "code-review/SKILL.md"})]}),
-                     message("user", "Review again"),
-                     message("user", '<skill name="code-review" location="x">rules</skill>Review diff'))
-        rows = self.run_cli("routing", "review", "--skill", "code-review")["rows"]
+                         dict(name="read", status="ok", args={"path": "simplify/SKILL.md"})]}),
+                     message("user", "Simplify again"),
+                     message("user", '<skill name="simplify" location="x">rules</skill>Simplify diff'))
+        rows = self.run_cli("routing", "simplify", "--skill", "simplify")["rows"]
         self.assertEqual([(r["explicit"], r["reads"]) for r in rows],
                          [(True, 0), (False, 0), (False, 1)])
 

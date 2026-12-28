@@ -1,4 +1,4 @@
-"""Check the standalone skill catalog without running a model."""
+"""Check the skill and prompt catalogs without running a model."""
 
 import re
 import unittest
@@ -9,6 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
+PROMPTS = ROOT / "prompts"
 README = ROOT / "README.md"
 TRIGGERS = ROOT / "tests/triggers.md"
 OUTCOMES = ROOT / "tests/outcomes.md"
@@ -16,7 +17,7 @@ OUTCOMES = ROOT / "tests/outcomes.md"
 
 def rows(path):
     for line in path.read_text().splitlines():
-        if not line.startswith("| ") or line.startswith(("| ---", "| Skill |", "| Area |")):
+        if not line.startswith("| ") or line.startswith(("| ---", "| Skill |", "| Area |", "| Prompt |")):
             continue
         yield [cell.strip() for cell in line.strip("|").split("|")]
 
@@ -43,7 +44,44 @@ class CatalogTests(unittest.TestCase):
                     metadata.get("disable-model-invocation", False),
                     policy == "Command-only",
                 )
+                # Codex reads invocation policy from a sidecar, not frontmatter.
+                sidecar = directory / "agents/openai.yaml"
+                config = yaml.safe_load(sidecar.read_text()) if sidecar.exists() else {}
+                self.assertIs(
+                    config.get("policy", {}).get("allow_implicit_invocation", True),
+                    policy != "Command-only",
+                    str(sidecar),
+                )
         self.assertCountEqual(names, [p.name for p in SKILLS.iterdir() if p.is_dir()])
+
+    def test_prompt_catalog(self):
+        self.assertTrue((PROMPTS / "LICENSE").read_text().strip())
+        names = []
+        for link, example, purpose in rows(ROOT / "docs/prompts.md"):
+            with self.subTest(link=link):
+                self.assertRegex(link, r"^\[([a-z0-9]+(?:-[a-z0-9]+)*)\]\(\.\./prompts/\1\.md\)$")
+                name = link[1:link.index("]")]
+                names.append(name)
+                self.assertEqual(example.strip("`").split()[0], f"/{name}")
+                self.assertTrue(purpose)
+        # Every Markdown file in the directory becomes a command, even a README.
+        self.assertCountEqual(names, [p.stem for p in PROMPTS.glob("*.md")])
+        self.assertFalse(list(PROMPTS.rglob("SKILL.md")))
+
+    def test_standalone_prompts(self):
+        for path in PROMPTS.glob("*.md"):
+            with self.subTest(prompt=path.name):
+                start, header, body = path.read_text().split("---\n", 2)
+                self.assertEqual(start, "")
+                metadata = yaml.safe_load(header)
+                self.assertTrue(metadata["description"].strip())
+                self.assertLessEqual(set(metadata), {"description", "argument-hint", "placement"})
+                self.assertIn(metadata.get("placement"), {None, "append", "prepend"})
+                # The plain-text guide documents one request slot and no other inputs.
+                text, slots = re.subn(r"\$ARGUMENTS\b|\$\{@:-[^}]+\}", "", body)
+                self.assertEqual(slots, 1)
+                self.assertTrue(text.strip())
+                self.assertNotRegex(text, r"/skill:|\bSKILL\.md\b|\$[@0-9{]")
 
     def test_standalone_handoff_contract(self):
         family = list(SKILLS.glob("harness-*/SKILL.md"))

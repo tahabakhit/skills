@@ -1,45 +1,31 @@
 ---
 name: simplify
-description: Simplify changed code while preserving behavior when explicitly asked for cleanup. Skip ordinary implementation and read-only reviews.
+description: Clean up changed lines only when asked. Preserve behavior and leave the index untouched. Skip implementation and read-only review.
 compatibility: Git and a POSIX shell.
 ---
 
-# Simplify the requested patch
+# Simplify only the requested additions
 
-Prefer a change that removes a decision, repeated work or unnecessary
-indirection. Leave the patch alone when a shorter version would obscure
-intent, reorder effects or change the public contract.
-
-## Establish the editable lines
-
-Run the helper from the repository root, resolving its path from this skill.
-Pass paths as separate literal arguments.
+Require an explicit cleanup request. Never stage or discard user work.
+Keep the starting patch. To locate editable lines, run from the repository
+root with separate literal paths:
 
 ```sh
 sh "<skill-dir>/scripts/changed-lines.sh" [--staged] [--ref=REV] [--] [paths...]
 ```
 
-It compares HEAD or REV to tracked working files. Keep the starting patch
-for comparison. Stop on a failed diff and never substitute another base.
+Edit only additions in the original zero-context hunks (`+start` means
+one line, `+start,0` none). Skip generated files, binaries and conflicts.
+Stop on diff failure; never substitute a base.
 
-- **Staged.** Use `--staged` for the index. Skip candidates with unstaged
-  edits and explain why. Write improvements to the working copy only.
-- **Branch.** Use the merge base as REV on the requested tip. Isolate
-  unrelated local edits before using the working-tree diff. If the scope
-  cannot be separated, report the overlap and leave those files untouched.
-- **New files.** Include explicitly requested untracked files separately,
-  even with an empty tracked diff. Exclude them from staged-only requests.
+- **Staged:** skip files with unstaged edits. Write to the working copy
+  only. Inspect the unstaged diff afterward and verify the index is intact.
+- **Branch:** compare the requested tip to its merge base. Skip files where
+  local edits cannot be separated.
+- **Untracked:** include explicitly named files in full even with an empty
+  tracked diff, except in staged-only work.
 
-Only additions in the original zero-context hunks are editable. In
-`+start,count`, omitted count means one and zero means none. A requested
-untracked file is entirely new. Skip generated files, binaries and conflicts.
-
-## Check equivalence
-
-Read enough surrounding code to preserve evaluation order, side effects,
-errors and caller expectations. Describe any better change that would
-require edits outside the allowed lines. Never stage or discard user work.
-
-Compare the final patch with the original, allowing for shifted line
-numbers. Run focused checks and report the simplification, evidence and
-any gaps. A staged request leaves the original index intact.
+Prefer no change over reordered effects or a different contract. Compare
+before and after for return types, evaluation count, exceptions and side
+effects. Check the final edit against the original scope. Report checks,
+skips and suggestions requiring broader edits.

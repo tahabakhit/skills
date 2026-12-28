@@ -19,18 +19,33 @@ if [ "${1:-}" = one ]; then # internal: run one job file
   expect=$(jq -r .expect "$job"); query=$(jq -r .query "$job")
   ad=$here/adapters/$HARNESS.sh
   sb=$(mktemp -d "${TMPDIR:-/tmp}/trial.XXXXXX")
+  # Match the absolute paths clients report after resolving symlinks in TMPDIR.
+  sb=$(cd "$sb" && pwd -P)
   mkdir -p "$sb/.claude/skills" "$sb/.agents"
   ln -s ../.claude/skills "$sb/.agents/skills"
-  [ "$SKILL_DIR" = none ] || cp -R "$SKILL_DIR" "$sb/.claude/skills/$NAME"
+  reference=/dev/null
+  if [ "$SKILL_DIR" != none ]; then
+    cp -R "$SKILL_DIR" "$sb/.claude/skills/$NAME"
+    reference=$SKILL_DIR/SKILL.md
+  fi
   git -C "$sb" init -q
   sh "$ad" prepare "$sb" "$NAME"
   out=$OUT/$id.$run
   st=0
-  perl -e 'alarm shift; exec @ARGV' "$TIMEOUT" sh "$ad" run "$sb" "$query" \
+  PYTHONDONTWRITEBYTECODE=1 perl -e 'alarm shift; exec @ARGV' "$TIMEOUT" sh "$ad" run "$sb" "$query" \
     >"$out.jsonl" 2>"$out.err" || st=$?
   if [ "$st" -ne 0 ]; then got=error
-  elif sh "$ad" hit "$out.jsonl" "$sb" "$NAME"; then got=hit
-  else got=miss; fi
+  elif sh "$ad" hit "$out.jsonl" "$sb" "$NAME" "$reference"; then
+    # A bundled or globally installed skill can have the same name.
+    if [ "$SKILL_DIR" = none ]; then got=unknown; else got=hit; fi
+  else
+    case $? in
+      1) got=miss ;;
+      10) got=failed ;;
+      11) got=unknown ;;
+      *) got=error ;;
+    esac
+  fi
   jq -n -c --arg id "$id" --argjson run "$run" --arg expect "$expect" \
     --arg got "$got" --argjson status "$st" \
     '{id:$id,run:$run,expect:$expect,got:$got,status:$status}' >"$out.result"
@@ -38,7 +53,7 @@ if [ "${1:-}" = one ]; then # internal: run one job file
   exit 0
 fi
 
-RUNS=3 JOBS=4 TIMEOUT=180 MODEL= NAME= OUT=
+RUNS=3 JOBS=4 TIMEOUT=180 MODEL='' NAME='' OUT=''
 while getopts n:j:t:m:s:o: o; do
   case $o in
   n) RUNS=$OPTARG ;; j) JOBS=$OPTARG ;; t) TIMEOUT=$OPTARG ;;
@@ -84,12 +99,15 @@ printf '%s\0' "$jobs"/*.json | xargs -0 -n1 -P "$JOBS" "$0" one
 
 cat "$OUT"/*.result | jq -s -r --arg h "$HARNESS" --arg s "$NAME" '
   def verdict: if .errors > 0 then "ERROR"
+    elif .failed + .unknown > 0 then "INCONCLUSIVE"
     elif (.expect == "hit" and .hits * 2 > .runs)
       or (.expect == "miss" and .hits * 2 <= .runs) then "pass" else "FAIL" end;
   "harness=\($h) skill=\($s)",
   (group_by(.id) | map({id: .[0].id, expect: .[0].expect, runs: length,
       hits: (map(select(.got == "hit")) | length),
+      failed: (map(select(.got == "failed")) | length),
+      unknown: (map(select(.got == "unknown")) | length),
       errors: (map(select(.got == "error")) | length)})
    | .[] | [.id, "expect " + .expect, "hit \(.hits)/\(.runs)",
-            "errors \(.errors)", verdict] | @tsv)'
+            "failed \(.failed)", "unknown \(.unknown)", "errors \(.errors)", verdict] | @tsv)'
 echo "transcripts: $OUT"

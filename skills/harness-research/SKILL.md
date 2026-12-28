@@ -1,32 +1,26 @@
 ---
 name: harness-research
-description: Track agent harness releases, LLM models, provider APIs and behavior changes, or investigate agent engineering papers, lab reports and community signals. Skip local diagnostics and controlled trials.
+description: Scan agent, model and API releases, update watchlists or survey agent studies and field reports. Skip single fact checks, local diagnosis and controlled trials.
 ---
 
 # Find changes that matter to this harness
 
-Start with the decision, date range and affected clients or providers. For a
-recurring review, read the workspace root’s WATCHLIST.md and the last relevant findings using the
-[workspace](references/workspace.md). On first use, inventory public component
-names and versions locally, confirm scope and set a bounded lookback. Never
-send private paths, prompts, account data or configuration to search services.
+Set the date range and affected clients or providers. Keep private paths,
+prompts, account details and configuration out of external queries.
 
-- **Update:** compare [releases and APIs](references/updates.md) since each
-  source's last successful check. Include deprecations and native replacements.
-- **Discover:** sample [papers, labs and communities](references/evidence.md)
-  for new techniques, counterexamples and regressions.
-- **Investigate or compare:** test one claim against independent evidence,
-  applying the same workload and constraints to alternatives.
-- **Review:** revisit a prior decision. What workaround might now be removable?
-  What evidence would justify keeping it?
+- **Survey:** compare [studies and field reports](references/evidence.md).
+  Look for independent results and counterexamples on comparable workloads.
+- **Release scan:** check [releases and APIs](references/updates.md) for
+  deadlines, regressions and native replacements for existing workarounds.
 
-For each material delta give the source link and date, affected versions,
-confidence, potential impact, competing explanation and cheapest local check.
-Rank deadlines and reliability risks above novelty. Report unchanged coverage
-and inaccessible sources separately. Write durable findings to research/reports/
-and update the watchlist, not the live harness.
+Prioritize deadlines and reliability risks. For each material change give
+a source link, date, versions, impact, confidence, a competing explanation and
+a local check with a pass condition. Distinguish unchanged sources from gaps.
 
-Route applicability questions to harness-audit, confirmed design opportunities
-to harness-design and testable uncertainty to harness-eval. If a sibling is
-absent, leave a concrete check and pass condition. Research alone never
-authorizes upgrades, trials, subscriptions or scheduling.
+Leave the workspace unchanged for one-off requests. For recurring scans,
+read WATCHLIST.md and prior findings in the [workspace](references/workspace.md).
+Confirm scope on first setup. Only when authorized, save durable findings
+in research/reports/ and advance fully covered sources, even if unchanged.
+Keep prior cutoffs on gaps or errors.
+
+Research never authorizes upgrades, trials, subscriptions or scheduling.

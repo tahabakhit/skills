@@ -1,8 +1,9 @@
 # Test an instruction change
 
-Run controlled trials with `harness-eval` when installed. Its routing reference holds the
-comparison table, the selection cases, isolation and scoring, and
-`scripts/run-trial` runs them headless on Claude Code and Pi.
+Use `harness-eval` when available to plan controlled comparisons. Its
+`scripts/run-trial` measures selection signals, not outcomes. Inspect the
+client's actual list first: a name-only listing cannot test descriptions.
+Distinguish a native command from a same-named custom skill.
 
 Bring a missed trial back here to diagnose it:
 

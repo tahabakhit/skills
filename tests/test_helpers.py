@@ -34,14 +34,12 @@ class HelperTests(unittest.TestCase):
         (self.root / "a1").write_text("unrelated\n")
         self.command("git", "add", ".")
         target.write_text("working\n")
-        for helper in (SKILLS / "code-review/scripts/changed-files.sh",
-                       SKILLS / "simplify/scripts/changed-lines.sh"):
-            with self.subTest(helper=helper):
-                staged = self.command("sh", helper, "--staged", "--", target.name).stdout
-                self.assertIn("+staged", staged)
-                self.assertNotIn("+working", staged)
-                self.assertNotIn("+unrelated", staged)
-                self.assertIn("+working", self.command("sh", helper, "--", target.name).stdout)
-                self.assertNotEqual(self.command("sh", helper, "--ref=missing", check=False).returncode, 0)
+        helper = SKILLS / "simplify/scripts/changed-lines.sh"
+        staged = self.command("sh", helper, "--staged", "--", target.name).stdout
+        self.assertIn("+staged", staged)
+        self.assertNotIn("+working", staged)
+        self.assertNotIn("+unrelated", staged)
+        self.assertIn("+working", self.command("sh", helper, "--", target.name).stdout)
+        self.assertNotEqual(self.command("sh", helper, "--ref=missing", check=False).returncode, 0)
         self.assertEqual(target.read_text(), "working\n")
         self.assertEqual(self.command("git", "show", ":a[1]").stdout, "staged\n")

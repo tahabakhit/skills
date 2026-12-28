@@ -1,6 +1,6 @@
 ---
 name: harness-audit
-description: Audit agent configurations, upgrade impact, redundant capabilities, deployed changes and skill triggers, investigate sessions in any agent harness, or analyze tool failures and usage. Skip tool design, writing instructions and unrelated security audits.
+description: Diagnose agent setups, deployed changes, sessions, skill selection, tool failures and usage. Skip tool design and controlled comparisons.
 ---
 
 # Diagnose the agent's environment
@@ -17,7 +17,7 @@ and a successful tool call can still produce the wrong result.
 | What happened across sessions, tools, costs or past prompts? | [Session analysis](references/session-analysis.md) |
 | Did tool feedback cause rereads, retries or wasted time? | [Follow the next decision](references/trajectories.md) |
 | Did a skill trigger appropriately and help the task? | [Skill audit](references/skill-audit.md) |
-| How can we compare instruction changes under controlled conditions? | [Instruction testing](references/instruction-testing.md) |
+| How do we diagnose a failed instruction trial? | [Instruction testing](references/instruction-testing.md) |
 | Does a release apply here, can we remove a workaround or did rollout help? | [Maintenance](references/maintenance.md) |
 | Why did cache reuse change? | [Usage checks](references/usage.md) |
 

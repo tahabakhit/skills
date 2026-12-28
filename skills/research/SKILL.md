@@ -1,35 +1,25 @@
 ---
 name: research
-description: Investigate external claims, verify version-specific behavior, reconcile conflicting sources or compare technologies for a decision. Skip simple lookups and local code inspection.
+description: Verify external claims, reconcile sources or compare technologies. Skip simple lookups, local code inspection and agent release or study surveys.
 ---
 
-# Answer a question with evidence
+# Match the evidence to the claim
 
-Identify the decision the evidence needs to support. Pin the relevant
-date, release, platform and deployment context where they affect the answer.
-Apply the same criteria to each option. Keep private project details out
-of external queries.
+Pin the decision, relevant date and version. Keep private details out of
+external queries. For comparisons use the same criteria for each option.
 
-## Match the evidence to the claim
+- **Intended:** owning specification or official docs.
+- **Shipped:** release notes, tagged source or artifact. A merged fix may
+  not be released. Date the mapping of moving aliases when known.
+- **Observed:** local evidence, a first-party response or an isolated
+  reproduction under the relevant deployment conditions.
+- **Performance:** workload, baseline, settings and who measured it. Explain
+  which differences limit transfer to this task.
 
-- **Intended behavior.** Read the owning specification or official docs.
-- **What shipped.** Check the release notes, tagged source or artifact for
-  the target version. A merged fix can still be absent from that release.
-- **What ran.** Use local observations, a first-party response or a small
-  isolated reproduction. Record the version, conditions and result.
-- **Comparative performance.** Check the workload, baseline, settings and
-  who measured it. Explain which differences limit transfer to this task.
-
-Use search results and commentary to find original evidence. Follow
-citations back to their source so repeated accounts of one result count
-once. For moving aliases, record the observed mapping and date if known.
-
-When accounts disagree, check defaults, client versions and rollout timing.
-Look for evidence that could overturn the leading explanation. Stop when
+Trace repeated claims to the original evidence and count it once. Resolve
+conflicts against release timing, defaults and rollout scope. Stop when
 the decision is supported or further searches repeat the same evidence.
-For a remaining gap, name the smallest check that could settle it.
+Link material claims directly to sources, separate inference from fact and
+name the smallest check for any remaining gap.
 
-Lead with the answer. Link material claims directly to supporting sections
-or source lines. Separate observations, inference and recommendations.
-Save a dated report with the versions checked only when requested, following
-project conventions. Return its path and keep proposals distinct from decisions.
+Save reports only on request. Include dates and versions; return the path.

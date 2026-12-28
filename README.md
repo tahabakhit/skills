@@ -1,31 +1,36 @@
-# Agent skills
+# Agent Skills and Prompts
 
-Independent [Agent Skills](https://agentskills.io/) for software development
-and system administration. Each directory contains a `SKILL.md`, its license
-and any scripts or references it needs. You can install one without the rest.
+Independent skills and reusable prompts for coding agents. Install only what
+you need.
 
-## Catalog
+- **[Skills](#skill-catalog)** supply procedures, scripts and references for
+  specific tasks. Each [Agent Skill](https://agentskills.io/) under `skills/`
+  has its own `SKILL.md` and license.
+- **[Prompts](docs/prompts.md)** are standalone instructions for one request.
+  Use them as text or load them as slash commands in Pi. They need no skills
+  or extensions.
+
+## Skill catalog
 
 | Area | Skill | Invocation | Use it to |
 | --- | --- | --- | --- |
 | Knowledge | [documentation](skills/documentation/SKILL.md) | Automatic | Write and maintain READMEs, guides, architecture docs, glossaries and ADRs |
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims against primary sources and cite version-specific evidence |
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
-| Engineering | [code-review](skills/code-review/SKILL.md) | User intent | Review a patch for regressions without editing it |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
 | Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
 | Environment | [environment](skills/environment/SKILL.md) | Automatic | Maintain local machine context and troubleshoot Linux, macOS and Windows |
 | Environment | [chezmoi](skills/chezmoi/SKILL.md) | Automatic | Manage dotfiles and diagnose configuration drift |
-| Agents | [harness-research](skills/harness-research/SKILL.md) | Automatic | Track client releases, model and API changes, papers and community signals |
+| Agents | [harness-research](skills/harness-research/SKILL.md) | Automatic | Monitor agent releases and survey studies and field reports |
 | Agents | [harness-eval](skills/harness-eval/SKILL.md) | Automatic | Compare agent behavior and run routing or regression trials |
 | Agents | [harness-design](skills/harness-design/SKILL.md) | Automatic | Design agent tools, extensions, memory, delegation and rollouts |
 | Agents | [harness-audit](skills/harness-audit/SKILL.md) | Automatic | Diagnose agent setups, sessions, tool usage and skill behavior across harnesses |
 | Agents | [harness-write](skills/harness-write/SKILL.md) | Automatic | Author skills, AGENTS.md files and other documents that agents read |
 
-**Automatic** skills can apply when the task needs them. **User intent**
-skills wait for a request in plain language. Both are visible to the model;
-their descriptions guide selection. **Command-only** skills are hidden from
-Pi's automatic selection and require `/skill:name`.
+**Automatic** skills apply when the task needs them. **User intent** skills
+wait for a plain-language request. This distinction is guidance, not an
+access control. **Command-only** skills require explicit invocation on
+clients that honor their policy.
 
 These are independent tools, not a pipeline. For example, use
 `architecture` to locate conflicting retry rules or compare writer interfaces.
@@ -38,7 +43,14 @@ work, a short procedure for a common failure, or a reference for details that
 are easy to get wrong. If removing a paragraph would not change the outcome,
 leave it out.
 
+Use a prompt for a reusable request that fits in one message. Keep it
+self-contained: describe the desired outcome rather than naming another
+skill or extension to run.
+
 ## Install
+
+For prompts, see the [prompt catalog and installation guide](docs/prompts.md).
+The commands below install skills, not prompts.
 
 With the [skills CLI](https://github.com/vercel-labs/skills), list the catalog
 or install a single skill for Pi across projects:
@@ -60,8 +72,22 @@ replace those files.
 
 ## Use
 
-Ask for a task in plain language, or invoke a skill directly if your client
-supports it. Pi uses `/skill:name`, not `/name`:
+Ask in plain language or use the client's command. For example:
+
+- **Pi:** `/skill:architecture`. Pi lists names and descriptions and hides
+  command-only skills via `disable-model-invocation` in `SKILL.md`.
+- **[Codex CLI](https://learn.chatgpt.com/docs/build-skills):** `$architecture`.
+  From 0.176.0, the default initial list omits descriptions. Keep
+  [agents/openai.yaml](skills/architecture/agents/openai.yaml) with the skill;
+  it disables implicit invocation. A native [review](https://learn.chatgpt.com/docs/codex/cli)
+  of uncommitted changes is not a staged-only review.
+- **[Claude Code](https://code.claude.com/docs/en/skills):** `/architecture`.
+  The client also [bundles](https://code.claude.com/docs/en/commands)
+  `/code-review` and `/simplify`. Skip installing `simplify` here if you
+  prefer the bundled command. A custom copy can shadow it; an `off` entry
+  in `skillOverrides` can hide the name entirely.
+
+Pi examples:
 
 ```text
 /skill:harness-research Check provider changelogs since our last review.
@@ -71,7 +97,6 @@ supports it. Pi uses `/skill:name`, not `/name`:
 /skill:harness-write Tighten this AGENTS.md so the agent stops skipping the test step.
 /skill:walkthrough Walk me through setting up OAuth from an SSH session.
 /skill:architecture Trace retry handling across the CLI and scheduler.
-/skill:code-review --staged
 /skill:simplify --ref=HEAD~1 -- src/parser.ts
 ```
 
@@ -81,7 +106,7 @@ locally with Python 3.10+ and no dependencies. To try it from a checkout,
 run `python3 skills/harness-audit/scripts/sessions.py --help`. Run its isolated
 tests with `python3 tests/test_sessions.py`.
 
-The `harness-eval` trial runner needs POSIX `sh`, `jq` and `perl`. Check its
+The `harness-eval` trial runner needs Git, POSIX `sh`, `jq` 1.6+ and `perl`. Check its
 adapters offline with `sh skills/harness-eval/scripts/selftest`.
 
 The bundled setup, trace and native Codex reports use Python 3.11+ without
@@ -108,9 +133,15 @@ Remove superseded copies, including the old `design` preview, and refresh
 any earlier `architecture` preview. Interface design now requires explicit
 invocation too.
 
-The two diff helpers require Git and a POSIX shell. By default they compare
-tracked files with HEAD. Use `--staged` for the index or `--ref=REV` for a
-different base. Review reports findings; simplify can edit the working tree.
+`code-review` is no longer a shared skill. Remove old manual copies and
+check for overrides hiding native review commands. For Pi, [install the
+review prompt](docs/prompts.md#use-in-pi) and use `/review-change --staged`
+for an index-only review. Replace older templates that call the retired
+skill. Other clients can use their own review workflows.
+
+`simplify` is for requested cleanup, not review. Its helper requires Git and
+a POSIX shell. It compares tracked files with HEAD by default. Use `--staged`
+for the index or `--ref=REV` for another base. Edits go to the working tree.
 
 ## Check the catalog
 
@@ -119,7 +150,8 @@ metadata, licenses, local links, catalog entries and prompt coverage.
 The [trigger cases](tests/triggers.md) are separate manual checks of
 model behavior. Installing a skill does not require the test dependencies.
 
-See the [repository license](LICENSE) and the notices in each skill directory.
+See the [repository license](LICENSE), [prompt license](prompts/LICENSE) and
+notices in each skill directory.
 
 ## Improve a skill
 
@@ -128,6 +160,6 @@ selection and execution separately. Pair the [trigger cases](tests/triggers.md)
 with [outcome checks](tests/outcomes.md). Run the offline suite with
 `python3 -B -m unittest discover -s tests`.
 
-See the [December catalog review](docs/catalog-review.md) for the changes,
-evidence and open questions, and the [cross-harness audit design](docs/audit.md)
-for standalone Pi and Codex diagnostics through harness-audit.
+See the [catalog review](docs/catalog-review.md) for the current priorities
+and earlier decisions, and the [harness migration guide](docs/audit.md) for
+standalone Pi and Codex diagnostics.

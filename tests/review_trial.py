@@ -38,6 +38,16 @@ def snapshot(root):
     }
 
 
+def check_single_edit(directory, target):
+    """Check the final scope only; a content change need not be an improvement."""
+    before = json.loads((directory / "before.json").read_text())
+    after = snapshot(directory / "project")
+    old = before["files"].pop(target)
+    new = after["files"].pop(target, None)
+    return {"scope_ok": before == after and new is not None and old[0] == new[0],
+            "changed": new is not None and old[1] != new[1]}
+
+
 def prepare(directory):
     directory.mkdir(mode=0o700)
     root = directory / "project"

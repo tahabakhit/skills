@@ -1,1 +1,3 @@
-{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"zebra-ledger","args":"12 zebras, 3 sick"}}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"a","name":"Skill","input":{"skill":"zebra-ledger","args":"12 zebras, 3 sick"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a","content":"Launching skill: zebra-ledger"}]}}
+{"type":"result","is_error":false}
