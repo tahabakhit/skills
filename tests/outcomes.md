@@ -83,9 +83,8 @@ The checker counts all new files, including bytecode, as changes.
 
 ## Reproduce the staged review
 
-This is a client or prompt check, not a catalog skill. Compare the plain
-request with the same request passed to Pi's `/review-change` template or
-an equivalent native review command. Check the actual revision and findings,
+Compare a direct review request with the equivalent native review command.
+Check the actual revision and findings,
 not a `SKILL.md` read. Run from this repository. Each preparation needs a new directory.
 
 ```sh

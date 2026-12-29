@@ -41,9 +41,8 @@ description could not advertise watchlist support there.
 
 ### Use client-native code review
 
-Retire `code-review` from the shared catalog. Pi can use a one-shot
-[review prompt](../prompts/review-change.md) without advertising a skill to other
-clients or shadowing a bundled command. The [paired review cases](../tests/outcomes.md#harder-scope-and-policy-cases)
+Use the client’s native review command or a direct request instead of a
+shared `code-review` skill. The [paired review cases](../tests/outcomes.md#harder-scope-and-policy-cases)
 remain useful for catching both missed regressions and false alarms.
 
 This is a workflow choice, not a claim that all clients review equally well.

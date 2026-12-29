@@ -1,14 +1,8 @@
-# Agent Skills and Prompts
+# Agent Skills
 
-Independent skills and reusable prompts for coding agents. Install only what
-you need.
-
-- **[Skills](#skill-catalog)** supply procedures, scripts and references for
-  specific tasks. Each [Agent Skill](https://agentskills.io/) under `skills/`
-  has its own `SKILL.md` and license.
-- **[Prompts](docs/prompts.md)** are standalone instructions for one request.
-  Use them as text or load them as slash commands in Pi. They need no skills
-  or extensions.
+Install only the skills you need. Each [Agent Skill](https://agentskills.io/)
+under `skills/` includes its own instructions, license and any scripts or
+references it needs.
 
 ## Skill catalog
 
@@ -46,14 +40,7 @@ work, a short procedure for a common failure, or a reference for details that
 are easy to get wrong. If removing a paragraph would not change the outcome,
 leave it out.
 
-Use a prompt for a reusable request that fits in one message. Keep it
-self-contained: describe the desired outcome rather than naming another
-skill or extension to run.
-
 ## Install
-
-For prompts, see the [prompt catalog and installation guide](docs/prompts.md).
-The commands below install skills, not prompts.
 
 The Canvi skills load the official guides from the [Canvi CLI](https://github.com/sybil-solutions/canvi)
 with `canvi skill` and `canvi skill deploy`. They don't install the CLI.
@@ -160,12 +147,11 @@ for the index or `--ref=REV` for another base. Edits go to the working tree.
 ## Check the catalog
 
 Run `python3 tests/test_catalog.py` with Python 3.10+ and PyYAML to check
-metadata, licenses, local links, catalog entries and prompt coverage.
+metadata, licenses, local links and catalog entries.
 The [trigger cases](tests/triggers.md) are separate manual checks of
 model behavior. Installing a skill does not require the test dependencies.
 
-See the [repository license](LICENSE), [prompt license](prompts/LICENSE) and
-notices in each skill directory.
+See the [repository license](LICENSE) and notices in each skill directory.
 
 ## Improve a skill
 
