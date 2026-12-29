@@ -26,7 +26,7 @@ The catalog below describes the unmodified packages.
 | Delivery | [modernize](skills/modernize/SKILL.md) | User intent | Decide whether an old PR needs a rebase, rewrite or retirement |
 | Delivery | [catch-up](skills/catch-up/SKILL.md) | User intent | Reassess an old thread and update or retire its work |
 | Delivery | [leaving-pr-comments](skills/leaving-pr-comments/SKILL.md) | Automatic | Format and verify agent-authored GitHub replies |
-| Publishing | [canvi](skills/canvi/SKILL.md) | User intent | Publish or update Canvi pages and work with comments |
+| Publishing | [canvi](skills/canvi/SKILL.md) | Automatic | Publish private deliverables in opted-in projects, continue Canvi pages and review feedback |
 | Publishing | [canvi-deploy](skills/canvi-deploy/SKILL.md) | User intent | Set up or repair Canvi hosts and clients |
 | Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
 | Environment | [environment](skills/environment/SKILL.md) | Automatic | Manage dotfiles with chezmoi, maintain machine context and troubleshoot Linux, macOS and Windows |
@@ -130,6 +130,9 @@ leave it out.
 
 The Canvi skills load the official guides from the [Canvi CLI](https://github.com/sybil-solutions/canvi)
 with `canvi skill` and `canvi skill deploy`. They don't install the CLI.
+The optional `canvi-agent` helper checks revisions when editing files and replying
+to feedback. Without it, keep edits as drafts until a revision-checked writer
+is available. Automatic publishing requires project opt-in or a user request.
 If Canvi already installed its own skills, keep only one copy of each name.
 
 With the [skills CLI](https://github.com/vercel-labs/skills), list the catalog

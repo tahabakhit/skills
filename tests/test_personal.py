@@ -89,6 +89,26 @@ class PersonalProfile(unittest.TestCase):
             self.assertIn(phrase, owner.read_text())
         self.assertNotIn("old policy", owner.read_text())
 
+    def test_canvi_returns_to_repo_management(self):
+        lab = self.agents / "harness"
+        lab.mkdir(parents=True)
+        keep = lab / "keep-local.txt"
+        keep.write_text("canvi\n")
+        entry = self.skills / "canvi/SKILL.md"
+        entry.parent.mkdir(parents=True)
+        entry.write_text("local copy")
+        sync(self.home)
+        self.assertEqual(entry.read_text(), "local copy")
+        keep.unlink()
+        self.assertFalse(sync(self.home, check=True))
+        sync(self.home)
+        self.assertTrue(sync(self.home, check=True))
+        self.assertIn("canvi-agent checkout ID", entry.read_text())
+        self.assertIn("canvi-agent publish TOKEN", entry.read_text())
+        self.assertEqual(
+            (self.home / ".claude/skills/canvi/SKILL.md").resolve(), entry.resolve()
+        )
+
     def test_foreign_link_stops_before_writes(self):
         link = self.home / ".claude/skills/modernize"
         link.parent.mkdir(parents=True)

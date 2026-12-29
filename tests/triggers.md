@@ -29,7 +29,7 @@ coverage, not what a model will actually choose.
 | modernize | Modernize this old PR. | Explain how rebasing works. | Check disk usage. |
 | catch-up | Catch me up on this thread. | Summarize this diff read-only. | List available models. |
 | leaving-pr-comments | Post a reply to this PR comment. | Summarize the review privately. | Explain Markdown. |
-| canvi | Update the existing Canvi report with these numbers. | Diagnose why Canvi cannot connect. | Summarize this report in chat. |
+| canvi | Prepare a handoff for a project whose instructions opt in to private Canvi publishing. | Diagnose why Canvi cannot connect. | Summarize this report in chat. |
 | canvi-deploy | Connect this laptop to my existing Canvi server. | Publish this report in Canvi. | Install a Markdown editor. |
 | walkthrough | Walk me through the dashboard steps to connect CI from this SSH session. | Write a setup guide for the README. | Explain the project name. |
 | environment | Discover and document this machine’s environment. | Rename a test environment variable in this Go package. | Rewrite the introduction. |
