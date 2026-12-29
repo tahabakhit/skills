@@ -20,6 +20,8 @@ you need.
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims, cite version-specific evidence and distinguish switching costs from familiarity |
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
+| Publishing | [canvi](skills/canvi/SKILL.md) | User intent | Publish or update Canvi pages and work with comments |
+| Publishing | [canvi-deploy](skills/canvi-deploy/SKILL.md) | User intent | Set up or repair Canvi hosts and clients |
 | Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
 | Environment | [environment](skills/environment/SKILL.md) | Automatic | Manage dotfiles with chezmoi, maintain machine context and troubleshoot Linux, macOS and Windows |
 | Agents | [harness-research](skills/harness-research/SKILL.md) | Automatic | Monitor agent releases and survey studies and field reports |
@@ -52,6 +54,10 @@ skill or extension to run.
 
 For prompts, see the [prompt catalog and installation guide](docs/prompts.md).
 The commands below install skills, not prompts.
+
+The Canvi skills load the official guides from the [Canvi CLI](https://github.com/sybil-solutions/canvi)
+with `canvi skill` and `canvi skill deploy`. They don't install the CLI.
+If Canvi already installed its own skills, keep only one copy of each name.
 
 With the [skills CLI](https://github.com/vercel-labs/skills), list the catalog
 or install a single skill for Pi across projects:

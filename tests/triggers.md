@@ -20,6 +20,8 @@ coverage, not what a model will actually choose.
 | research | Verify whether Python 3.11 and 3.12 both support the autocommit parameter in sqlite3.connect. Cite the release evidence. | Find the retry default in our local configuration. | Count the tracked files. |
 | architecture | /skill:architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |
 | simplify | Clean up the changed lines without changing behavior. | Review these changes without editing. | Explain semantic versioning. |
+| canvi | Update the existing Canvi report with these numbers. | Diagnose why Canvi cannot connect. | Summarize this report in chat. |
+| canvi-deploy | Connect this laptop to my existing Canvi server. | Publish this report in Canvi. | Install a Markdown editor. |
 | walkthrough | Walk me through the dashboard steps to connect CI from this SSH session. | Write a setup guide for the README. | Explain the project name. |
 | environment | Discover and document this machine’s environment. | Rename a test environment variable in this Go package. | Rewrite the introduction. |
 | harness-research | Check the latest agent SDK and model releases against our watchlist. | Why did my local session miss a tool yesterday? | Count tracked files. |
