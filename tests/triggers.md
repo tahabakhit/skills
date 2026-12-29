@@ -14,6 +14,8 @@ coverage, not what a model will actually choose.
 
 | Skill | Positive | Near miss | Unrelated |
 | --- | --- | --- | --- |
+| mentor | Give me one hint to debug this loop. I want to solve it myself. | Fix the loop and run its tests. | List the tracked files. |
+| explain | Explain the off-by-one error in plain language with a small example. | Shorten the paragraph describing this bug. | Count the test files. |
 | documentation | Update the retry guide and record our accepted decision in an ADR. | Brainstorm retry policies without writing anything down. | Count the Markdown files. |
 | research | Verify whether Python 3.11 and 3.12 both support the autocommit parameter in sqlite3.connect. Cite the release evidence. | Find the retry default in our local configuration. | Count the tracked files. |
 | architecture | /skill:architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |

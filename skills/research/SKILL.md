@@ -7,6 +7,9 @@ description: Verify external claims, reconcile sources or compare technologies. 
 
 Pin the decision, relevant date and version. Keep private details out of
 external queries. For comparisons use the same criteria for each option.
+When recommending a switch, compare the choice from scratch with the
+choice today. Separate migration costs from familiarity and uneven
+evidence. Name the fact most likely to change the recommendation.
 
 - **Intended:** owning specification or official docs.
 - **Shipped:** release notes, tagged source or artifact. A merged fix may

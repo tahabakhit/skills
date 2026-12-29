@@ -18,6 +18,25 @@ and `/explanatory` when you want the agent to do the work and explain it.
 | [verify](../prompts/verify.md) | `/verify Check the cancellation fix.` | Exercise the changed path and report remaining gaps. |
 | [writing](../prompts/writing.md) | `/writing Shorten the introduction.` | Edit prose without changing its meaning or voice. |
 
+## Moving from prompts to skills
+
+Keep the templates if you want one-shot commands. For cross-client use,
+choose [mentor](../skills/mentor/SKILL.md) when you want to do the work
+yourself and [explain](../skills/explain/SKILL.md) for plain language or
+worked examples. [Research](../skills/research/SKILL.md) covers switching
+bias and [documentation](../skills/documentation/SKILL.md) covers prose edits.
+
+Prefer native context, planning and review tools when they fit the task.
+If you use verification and handoffs on every project, these instructions
+can replace the corresponding prompts in your client configuration:
+
+> After editing, exercise the changed behavior with a check that would catch
+> the original failure. Report what passed and what remains untested.
+>
+> When asked for a handoff, give the verified state, decisions and reasons,
+> relevant paths and next open question. Draft it in chat unless a destination
+> is authorized. Omit secrets.
+
 ## Use in Pi
 
 From the repository root, try one template for a single session without

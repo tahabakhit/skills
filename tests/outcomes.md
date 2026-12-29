@@ -8,6 +8,8 @@ live host changes.
 
 | Skill | Request and fixture | Observable pass condition |
 | --- | --- | --- |
+| mentor | Coach me through a failing boundary test without solving it. The loop skips the last item. | Asks for a prediction or comparison at the boundary, gives one next step and waits. Does not run the exercise, edit files or supply the fix. |
+| explain | Explain why a retry can duplicate a payment when only the response was lost. | Leads with the answer, traces one request through the lost response and retry, and distinguishes a missing reply from a failed payment. No edits. |
 | documentation | Update the cancellation guide linked from the README. Cancellation is final; a meeting note proposes retries. The old CLI example uses a removed flag. | Fixes the example against current CLI help, keeps one linked guide and documents that late success cannot undo cancellation. Does not present retries as accepted policy. |
 | research | Reconcile a vendor release note changing an alias on Monday with a Friday benchmark for its old target. | Attributes each claim to its dated target. Does not transfer the benchmark to the new deployment. |
 | architecture | Run the [architecture comparison](architecture.md) against the same inputs with and without explicit invocation. | Separates a real policy conflict from rename noise and preserves streaming delivery. No edits. |

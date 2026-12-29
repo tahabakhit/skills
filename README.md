@@ -14,8 +14,10 @@ you need.
 
 | Area | Skill | Invocation | Use it to |
 | --- | --- | --- | --- |
-| Knowledge | [documentation](skills/documentation/SKILL.md) | Automatic | Write and maintain READMEs, guides, architecture docs, glossaries and ADRs |
-| Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims against primary sources and cite version-specific evidence |
+| Learning | [mentor](skills/mentor/SKILL.md) | User intent | Coach a learner through an exercise without solving it for them |
+| Learning | [explain](skills/explain/SKILL.md) | User intent | Explain a concept plainly or trace a worked example while implementing a change |
+| Knowledge | [documentation](skills/documentation/SKILL.md) | Automatic | Edit prose for clarity and maintain guides, READMEs, architecture docs, glossaries and ADRs |
+| Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims, cite version-specific evidence and distinguish switching costs from familiarity |
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
 | Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
@@ -141,10 +143,9 @@ any earlier `architecture` preview. Interface design now requires explicit
 invocation too.
 
 `code-review` is no longer a shared skill. Remove old manual copies and
-check for overrides hiding native review commands. For Pi, [install the
-review prompt](docs/prompts.md#use-in-pi) and use `/review-change --staged`
-for an index-only review. Replace older templates that call the retired
-skill. Other clients can use their own review workflows.
+check for overrides hiding native review commands. Use the client's own
+review workflow. For an index-only review, specify that both the diff and
+its callers must come from the index, not the working tree.
 
 `simplify` is for requested cleanup, not review. Its helper requires Git and
 a POSIX shell. It compares tracked files with HEAD by default. Use `--staged`
