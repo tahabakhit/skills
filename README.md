@@ -4,12 +4,14 @@ Each [Agent Skill](https://agentskills.io/) under `skills/` includes its own
 instructions and license. For Delivery skills, check the [companion skills](#pull-request-workflows)
 before installing individual entries.
 
+For this repository's [personal setup](#personal-profile), use the sync script.
+The catalog below describes the unmodified packages.
+
 ## Skill catalog
 
 | Area | Skill | Invocation | Use it to |
 | --- | --- | --- | --- |
 | Learning | [mentor](skills/mentor/SKILL.md) | User intent | Coach a learner through an exercise without solving it for them |
-| Learning | [explain](skills/explain/SKILL.md) | User intent | Explain a concept plainly or trace a worked example while implementing a change |
 | Knowledge | [documentation](skills/documentation/SKILL.md) | Automatic | Edit prose for clarity and maintain guides, READMEs, architecture docs, glossaries and ADRs |
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims, cite version-specific evidence and distinguish switching costs from familiarity |
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
@@ -42,6 +44,43 @@ clients that honor their policy.
 Outside the Delivery group, skills work independently. For example, use
 `architecture` to locate conflicting retry rules or compare writer interfaces.
 Use `documentation` to record the agreed policy.
+
+## Personal profile
+
+Use Python 3.10+ from a trusted checkout. Review the [shared instructions](profiles/personal/personal-policy.md)
+and [catch-up behavior](profiles/personal/catch-up.md) first.
+
+```sh
+git pull --ff-only
+python3 profiles/personal/sync.py --check
+python3 profiles/personal/sync.py
+python3 profiles/personal/sync.py --check
+```
+
+The first check lists drift and exits 1 if changes are needed. Repeat these steps
+on each machine after updates. The script installs the catalog in `~/.agents/skills`,
+links Claude skills and shares instructions across Codex, Claude and Pi. Existing
+client instruction paths must resolve to one file directly under `~/.agents`.
+Fresh installs use `~/.agents/work-practices.md`. Existing host guidance stays in place.
+
+The profile makes catch-up read-only. It sets command-only metadata for full-send,
+full-stop, modernize, takeover, council and sol-loop alongside architecture. Clients
+vary in enforcement. Request workflows deliberately. For example, use `$full-stop`
+in Codex to prepare an open PR. Ordinary explanations and private reviews use the
+shared guidance. The [work-loop guide](profiles/personal/work-loop.md) requires an
+existing T3 workflow. The installer never starts it.
+
+Sync replaces managed skill folders, retires explain and work-loop-draft, and
+removes this repository's managed entries from the global skills lockfile.
+Use this script for subsequent updates. To keep a locally maintained package,
+list its name in `~/.agents/harness/keep-local.txt`, one per line, before syncing.
+The six workflow overrides and catch-up are required. Blood, Rex and T3 workflows
+remain externally installed. Sync adds Claude links for them when present.
+
+Replaced files and directories are saved under the printed backup path relative
+to home. To roll back, compare with that backup and restore affected paths,
+including the lockfile. Remove newly added links only if they still point to
+the installed profile. Restart clients after changing discovery settings.
 
 ## Pull request workflows
 
