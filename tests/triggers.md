@@ -20,6 +20,16 @@ coverage, not what a model will actually choose.
 | research | Verify whether Python 3.11 and 3.12 both support the autocommit parameter in sqlite3.connect. Cite the release evidence. | Find the retry default in our local configuration. | Count the tracked files. |
 | architecture | /skill:architecture Find duplicated retry policy across this project. | Find duplicated retry policy across this project. | Explain this regular expression. |
 | simplify | Clean up the changed lines without changing behavior. | Review these changes without editing. | Explain semantic versioning. |
+| full-send | Full send this fix. | Prepare this for my approval without merging. | Explain merge queues. |
+| full-stop | Full stop on this fix; get it ready for me to merge. | Stop working on this now. | Explain punctuation. |
+| council | Run a council review. | Get one second opinion. | Describe this module. |
+| sol-loop | Run a sol loop on this patch. | Review this once. | Show the current branch. |
+| file-pr | File a PR for this branch. | Draft a PR description without filing it. | Explain a stack trace. |
+| takeover | Take over this PR. | Summarize this PR without changing it. | List Git remotes. |
+| babysit-pr | Babysit this PR. | Check CI once. | Explain CI caching. |
+| modernize | Modernize this old PR. | Explain how rebasing works. | Check disk usage. |
+| catch-up | Catch me up on this thread. | Summarize this diff read-only. | List available models. |
+| leaving-pr-comments | Post a reply to this PR comment. | Summarize the review privately. | Explain Markdown. |
 | canvi | Update the existing Canvi report with these numbers. | Diagnose why Canvi cannot connect. | Summarize this report in chat. |
 | canvi-deploy | Connect this laptop to my existing Canvi server. | Publish this report in Canvi. | Install a Markdown editor. |
 | walkthrough | Walk me through the dashboard steps to connect CI from this SSH session. | Write a setup guide for the README. | Explain the project name. |

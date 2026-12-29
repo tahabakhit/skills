@@ -1,8 +1,8 @@
 # Agent Skills
 
-Install only the skills you need. Each [Agent Skill](https://agentskills.io/)
-under `skills/` includes its own instructions, license and any scripts or
-references it needs.
+Each [Agent Skill](https://agentskills.io/) under `skills/` includes its own
+instructions and license. For Delivery skills, check the [companion skills](#pull-request-workflows)
+before installing individual entries.
 
 ## Skill catalog
 
@@ -14,6 +14,16 @@ references it needs.
 | Knowledge | [research](skills/research/SKILL.md) | Automatic | Verify external claims, cite version-specific evidence and distinguish switching costs from familiarity |
 | Engineering | [architecture](skills/architecture/SKILL.md) | Command-only | Rank structural changes or choose a module boundary from caller evidence |
 | Engineering | [simplify](skills/simplify/SKILL.md) | User intent | Simplify changed code without altering behavior |
+| Delivery | [full-send](skills/full-send/SKILL.md) | User intent | Take a change through verification, review and merge |
+| Delivery | [full-stop](skills/full-stop/SKILL.md) | User intent | Prepare a mergeable PR and leave it open |
+| Delivery | [council](skills/council/SKILL.md) | User intent | Compare independent reviews from three providers |
+| Delivery | [sol-loop](skills/sol-loop/SKILL.md) | User intent | Iterate on a review with a second model |
+| Delivery | [file-pr](skills/file-pr/SKILL.md) | User intent | Open a PR with the problem, fix and verification evidence |
+| Delivery | [takeover](skills/takeover/SKILL.md) | User intent | Finish inherited work while preserving contributor credit |
+| Delivery | [babysit-pr](skills/babysit-pr/SKILL.md) | User intent | Monitor CI and reviews and address verified findings |
+| Delivery | [modernize](skills/modernize/SKILL.md) | User intent | Decide whether an old PR needs a rebase, rewrite or retirement |
+| Delivery | [catch-up](skills/catch-up/SKILL.md) | User intent | Reassess an old thread and update or retire its work |
+| Delivery | [leaving-pr-comments](skills/leaving-pr-comments/SKILL.md) | Automatic | Format and verify agent-authored GitHub replies |
 | Publishing | [canvi](skills/canvi/SKILL.md) | User intent | Publish or update Canvi pages and work with comments |
 | Publishing | [canvi-deploy](skills/canvi-deploy/SKILL.md) | User intent | Set up or repair Canvi hosts and clients |
 | Automation | [walkthrough](skills/walkthrough/SKILL.md) | User intent | Guide manual setup, combine user and agent steps, or generate a Bash script |
@@ -29,9 +39,46 @@ wait for a plain-language request. This distinction is guidance, not an
 access control. **Command-only** skills require explicit invocation on
 clients that honor their policy.
 
-These are independent tools, not a pipeline. For example, use
+Outside the Delivery group, skills work independently. For example, use
 `architecture` to locate conflicting retry rules or compare writer interfaces.
 Use `documentation` to record the agreed policy.
+
+## Pull request workflows
+
+The ten Delivery skills come from [tstack at b4260d8](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414)
+by Theo Browne. Each includes its upstream MIT license. Install the set together
+or include the dependencies below. All dependencies are in the catalog.
+
+```sh
+npx skills add tahabakhit/skills --global --skill full-send full-stop council sol-loop \
+  file-pr takeover babysit-pr modernize catch-up leaving-pr-comments
+```
+
+- `full-send` uses `sol-loop`, `file-pr` and `babysit-pr`.
+- `full-stop` follows the delivery workflow without merging. Include `full-send` and its dependencies.
+- `takeover` uses `modernize`, `file-pr`, `babysit-pr` and `leaving-pr-comments`.
+- `file-pr`, `babysit-pr`, `modernize` and `catch-up` use `leaving-pr-comments`.
+
+**Before invoking:** `full-send` can merge. Even a closing “Full stop.” can
+trigger a push or rebase. `catch-up` can close PRs and issues or force-push
+with a lease. For a read-only summary, ask for one without those trigger phrases.
+
+### Requirements and preferences
+
+Authenticate the [GitHub CLI](https://cli.github.com/) and check with
+`gh auth status`. Outside T3 Code, the [pr-wait helper](skills/babysit-pr/scripts/pr-wait)
+needs `python3`. Check it with `skills/babysit-pr/scripts/pr-wait --help`
+from this checkout. T3 Code uses its native PR watcher.
+
+`council` and `sol-loop` need a harness that can delegate to the requested
+models. T3 Code provides `delegate_task`. A council needs three different
+providers; a Sol loop uses one reviewer at a time.
+
+Keep model choices in your harness’s `AGENTS.md` or `CLAUDE.md`, outside
+the imported directories. See [our starting preferences](AGENTS.md).
+Installing skills does not install this repository’s instructions. If you
+already have the upstream copies, use one source per skill to avoid duplicate
+triggers. Check the source with `npx skills list -g` after installation.
 
 ## What belongs here
 
