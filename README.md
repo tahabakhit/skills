@@ -47,8 +47,7 @@ Use `documentation` to record the agreed policy.
 
 ## Personal profile
 
-Use Python 3.10+ from a trusted checkout. Review the [shared instructions](profiles/personal/personal-policy.md)
-and [catch-up behavior](profiles/personal/catch-up.md) first.
+Use Python 3.10+ from a trusted checkout. Review the [catch-up behavior](profiles/personal/catch-up.md) first.
 
 ```sh
 git pull --ff-only
@@ -61,7 +60,10 @@ The first check lists drift and exits 1 if changes are needed. Repeat these step
 on each machine after updates. The script installs the catalog in `~/.agents/skills`,
 links Claude skills and shares instructions across Codex, Claude and Pi. Existing
 client instruction paths must resolve to one file directly under `~/.agents`.
-Fresh installs use `~/.agents/work-practices.md`. Existing host guidance stays in place.
+Fresh installs link clients to `~/.agents/AGENTS.md`, creating an empty file
+if needed. Edit the shared file directly. Sync leaves its contents and any
+legacy policy snapshot untouched. The [routing example](profiles/personal/personal-policy.md)
+is optional.
 
 The profile makes catch-up read-only. It sets command-only metadata for full-send,
 full-stop, modernize, takeover, council and sol-loop alongside architecture. Clients

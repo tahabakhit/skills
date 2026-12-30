@@ -63,28 +63,13 @@ def sync(home, check=False):
     )
     clients = [home / path for path in CLIENTS]
     owners = {p.resolve() for p in clients if p.exists() or p.is_symlink()}
-    owner = next(iter(owners), agents / "work-practices.md")
+    owner = next(iter(owners), agents / "AGENTS.md")
     if len(owners) > 1 or owner.parent != agents.resolve():
         raise ValueError("Expected one shared instructions file under ~/.agents")
-    policy = (PROFILE / "personal-policy.md").read_text().strip()
-    previous = lab / "personal-policy.md"
-    text = owner.read_text() if owner.exists() else ""
-    if (
-        previous.exists()
-        and previous.read_text().strip() in text
-        and previous.read_text().strip()
-    ):
-        text = text.replace(previous.read_text().strip(), policy, 1)
-    elif policy not in text:
-        if "## Personal skill routing" in text:
-            raise ValueError("Reconcile existing personal policy first")
-        text = (text.rstrip() + "\n\n" if text.strip() else "") + policy + "\n"
-
-    files = {
-        owner: text,
-        previous: policy + "\n",
-        lab / "work-loop.md": (PROFILE / "work-loop.md").read_text(),
-    }
+    files = {lab / "work-loop.md": (PROFILE / "work-loop.md").read_text()}
+    # Manage client links, leaving instruction content to the host.
+    if not owner.exists():
+        files[owner] = ""
     links = {p: owner for p in clients if not p.exists() and not p.is_symlink()}
     sources = {p.parent.name: p.parent for p in CATALOG.glob("*/SKILL.md")}
     if not COMMANDS.union({"catch-up"}) <= sources.keys() - keep:

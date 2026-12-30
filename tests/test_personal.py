@@ -21,6 +21,10 @@ class PersonalProfile(unittest.TestCase):
         self.assertFalse(self.agents.exists())
         sync(self.home)
         self.assertTrue(sync(self.home, check=True))
+        owner = self.agents / "AGENTS.md"
+        self.assertEqual(owner.read_bytes(), b"")
+        for name in CLIENTS:
+            self.assertEqual((self.home / name).resolve(), owner.resolve())
         self.assertEqual(len(list(self.skills.glob("*/SKILL.md"))), 24)
         for name in COMMANDS | {"architecture"}:
             folder = self.skills / name
@@ -103,16 +107,27 @@ class PersonalProfile(unittest.TestCase):
         for name in ["canvi", "external"]:
             self.assertEqual((self.skills / name / "SKILL.md").read_text(), name)
         self.assertEqual(set(json.loads(lock.read_text())["skills"]), {"external"})
-        for phrase in [
-            "host details",
-            "other rules",
-            "GPT Sol",
-            "plain language",
-            "read-only",
-            "work-loop.md",
-        ]:
-            self.assertIn(phrase, owner.read_text())
-        self.assertNotIn("old policy", owner.read_text())
+        self.assertEqual(owner.read_text(), "host details\nold policy\nother rules")
+        self.assertEqual((lab / "personal-policy.md").read_text(), "old policy")
+
+    def test_sync_leaves_host_instructions_alone(self):
+        owner = self.agents / "AGENTS.md"
+        self.agents.mkdir()
+        original = b"## Local instructions\n\nKeep this file local."
+        owner.write_bytes(original)
+        sync(self.home)
+        for name in CLIENTS:
+            self.assertEqual((self.home / name).resolve(), owner.resolve())
+        self.assertEqual(owner.read_bytes(), original)
+        self.assertFalse((self.agents / "harness/personal-policy.md").exists())
+
+        revised = b"## Local instructions\n\nRevised by the user.\n"
+        owner.write_bytes(revised)
+        self.assertTrue(sync(self.home, check=True))
+        (self.skills / "catch-up/SKILL.md").write_text("drift")
+        sync(self.home)
+        self.assertEqual(owner.read_bytes(), revised)
+        self.assertTrue(sync(self.home, check=True))
 
     def test_canvi_returns_to_repo_management(self):
         lab = self.agents / "harness"
