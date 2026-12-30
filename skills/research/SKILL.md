@@ -25,4 +25,9 @@ the decision is supported or further searches repeat the same evidence.
 Link material claims directly to sources, separate inference from fact and
 name the smallest check for any remaining gap.
 
+For focused extraction from public documentation, check `command -v donsetch`
+and use `donsetch fetch URL --focus TOPIC` when helpful. Keep private URLs,
+credentials and internal search terms out of requests. Use the host's browser
+tools for requested interactive work.
+
 Save reports only on request. Include dates and versions; return the path.
