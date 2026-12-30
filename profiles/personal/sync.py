@@ -126,6 +126,13 @@ def sync(home, check=False):
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
                 )
                 render(staged)
+                guide = staged / "references/workspace.md"
+                prefix = lab / "workspace-prefix.md"
+                if name.startswith("harness-") and guide.is_file() and prefix.is_file():
+                    intro = prefix.read_text().strip()
+                    original = guide.read_text()
+                    if intro and not original.startswith(intro):
+                        guide.write_text(intro + "\n\n" + original)
                 if contents(staged) != contents(dest):
                     updates[dest] = staged
         for path, value in files.items():

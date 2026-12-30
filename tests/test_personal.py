@@ -41,6 +41,31 @@ class PersonalProfile(unittest.TestCase):
         sync(self.home)
         self.assertEqual(before, set((self.agents / "backups").iterdir()))
 
+    def test_personal_handoff_upgrade_keeps_project_contract(self):
+        sync(self.home)
+        contracts = list(self.skills.glob("harness-*/references/workspace.md"))
+        self.assertEqual(len(contracts), 5)
+        originals = {
+            path: (PROFILE.parents[1] / "skills" / path.relative_to(self.skills)).read_text()
+            for path in contracts
+        }
+        for path, original in originals.items():
+            self.assertEqual(path.read_text(), original)
+
+        prefix = self.agents / "harness/workspace-prefix.md"
+        policy = (PROFILE / "harness-workspace.md").read_text().strip()
+        prefix.write_text(policy + "\n")
+        self.assertFalse(sync(self.home, check=True))
+        sync(self.home)
+        for path, original in originals.items():
+            self.assertEqual(path.read_text(), policy + "\n\n" + original)
+        self.assertTrue(sync(self.home, check=True))
+
+        prefix.write_text("Revised guidance")
+        sync(self.home)
+        for path, original in originals.items():
+            self.assertEqual(path.read_text(), "Revised guidance\n\n" + original)
+
     def test_upgrade_preserves_local_data(self):
         owner = self.agents / "AGENTS.md"
         lab = self.agents / "harness"
