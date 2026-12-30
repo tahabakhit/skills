@@ -70,6 +70,12 @@ in Codex to prepare an open PR. Ordinary explanations and private reviews use th
 shared guidance. The [work-loop guide](profiles/personal/work-loop.md) requires an
 existing T3 workflow. The installer never starts it.
 
+To customize personal harness handoffs, copy the [example policy](profiles/personal/harness-workspace.md)
+to `~/.agents/harness/workspace-prefix.md` before syncing. The installer prepends
+it to the installed harness references. Keep the private Canvi link and any
+designated personal tracker in `~/.agents/harness/INDEX.md`. Without a designated
+tracker, propose follow-ups in chat. Project-only work keeps its standard handoff.
+
 Sync replaces managed skill folders, retires explain and work-loop-draft, and
 removes this repository's managed entries from the global skills lockfile.
 Use this script for subsequent updates. To keep a locally maintained package,
