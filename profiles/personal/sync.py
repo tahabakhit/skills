@@ -11,7 +11,7 @@ PROFILE = Path(__file__).resolve().parent
 CATALOG = PROFILE.parents[1] / "skills"
 COMMANDS = {"full-send", "full-stop", "sol-loop", "council", "modernize", "takeover"}
 RETIRED = {"explain", "work-loop-draft"}
-CLIENTS = (".codex/AGENTS.md", ".claude/CLAUDE.md", ".pi/agent/AGENTS.md")
+CLIENTS = (".codex/AGENTS.md", ".claude/CLAUDE.md")
 
 
 def render(folder):

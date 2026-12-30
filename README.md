@@ -58,8 +58,9 @@ python3 profiles/personal/sync.py --check
 
 The first check lists drift and exits 1 if changes are needed. Repeat these steps
 on each machine after updates. The script installs the catalog in `~/.agents/skills`,
-links Claude skills and shares instructions across Codex, Claude and Pi. Existing
-client instruction paths must resolve to one file directly under `~/.agents`.
+links Claude skills and shares instructions across Codex and Claude. Pi
+discovers skills separately. Sync leaves Pi’s instructions alone.
+Existing client instruction paths must resolve to one file directly under `~/.agents`.
 Fresh installs link clients to `~/.agents/AGENTS.md`, creating an empty file
 if needed. Edit the shared file directly. Sync leaves its contents and any
 legacy policy snapshot untouched. The [routing example](profiles/personal/personal-policy.md)

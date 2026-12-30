@@ -70,6 +70,26 @@ class PersonalProfile(unittest.TestCase):
         for path, original in originals.items():
             self.assertEqual(path.read_text(), "Revised guidance\n\n" + original)
 
+    def test_local_harness_guidance_and_skills_only_pi(self):
+        prefix = self.agents / "harness/workspace-prefix.md"
+        prefix.parent.mkdir(parents=True)
+        prefix.write_text("Local guidance\n")
+        sync(self.home)
+        self.assertTrue(sync(self.home, check=True))
+        pi = self.home / ".pi/agent/AGENTS.md"
+        self.assertFalse(pi.is_symlink() or pi.exists())
+        guides = list(self.skills.glob("harness-*/references/workspace.md"))
+        self.assertTrue(guides)
+        for guide in guides:
+            self.assertTrue(guide.read_text().startswith("Local guidance\n\n"))
+        guides[0].write_text("edited")
+        self.assertFalse(sync(self.home, check=True))
+        pi.parent.mkdir(parents=True, exist_ok=True)
+        pi.write_text("Independent")
+        sync(self.home)
+        self.assertEqual(pi.read_text(), "Independent")
+        self.assertTrue(sync(self.home, check=True))
+
     def test_upgrade_preserves_local_data(self):
         owner = self.agents / "AGENTS.md"
         lab = self.agents / "harness"
