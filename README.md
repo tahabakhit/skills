@@ -262,3 +262,9 @@ chezmoi on PATH and skips when it is unavailable.
 See the [catalog review](docs/catalog-review.md) for the current priorities
 and earlier decisions, and the [harness migration guide](docs/audit.md) for
 standalone Pi and Codex diagnostics.
+
+### Optional T3 delivery
+
+After the personal profile, run `python3 profiles/personal/t3/install.py` on a T3 host with Workflows enabled. This separate opt-in installs the [routing skill](profiles/personal/t3/SKILL.md), workflow definitions and a launcher. It adds a marked routing block to shared instructions and leaves Pi instructions alone. Use `--check` for drift. The normal profile sync does not activate delivery.
+
+From a registered checkout run `t3-deliver 'Implement the change and verify it'` for local work or add `--pr main` on a clean feature branch based on origin/main to open a PR. Neither merges. Use `--dry-run` to inspect inputs. The launcher uses `t3 workflow start deliver`. Standalone skills retain their own permissions and remain separate from the durable workflow. Installing the definitions never launches a job.
